@@ -10,6 +10,9 @@ export const ROLES = {
 
 const TODOS = [ROLES.ADMIN, ROLES.GERENTE, ROLES.VENDEDOR];
 
+// Clasificaciones del cliente (HU-06). Todo cliente nuevo inicia como Potencial.
+export const CLASIFICACIONES = ['Potencial', 'Activo', 'Frecuente', 'Inactivo'];
+
 export const MENU = [
   { ruta: '/', texto: 'Inicio', icono: House, roles: TODOS },
   {

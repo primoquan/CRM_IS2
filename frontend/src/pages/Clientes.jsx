@@ -1,11 +1,11 @@
 // Pantalla de clientes.
-// HU-03: registrar clientes. HU-04: buscar, ordenar y modificar sus datos.
+// HU-03: registrar clientes. HU-04: buscar, ordenar y modificar sus datos. HU-06: filtrar por clasificación.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowDown, ArrowUp, ArrowUpDown, Search, UserPlus } from 'lucide-react';
 import { clientesApi } from '../api/clientes.js';
 import { useAuth } from '../context/AuthContext.jsx';
-import { ROLES } from '../config/menu.js';
+import { CLASIFICACIONES, ROLES } from '../config/menu.js';
 import { formatearFecha } from '../utils/formato.js';
 import Dialogo from '../components/Dialogo.jsx';
 import ClienteFormulario from '../components/ClienteFormulario.jsx';
@@ -42,6 +42,7 @@ export default function Clientes() {
   const [estado, setEstado] = useState('cargando'); // cargando | listo | error
   const [buscando, setBuscando] = useState(false);
   const [texto, setTexto] = useState('');
+  const [clasificacion, setClasificacion] = useState('');
   const [orden, setOrden] = useState({ campo: 'creado_en', asc: false });
   const [aviso, setAviso] = useState('');
   const [editando, setEditando] = useState(null); // null = cerrado, 'nuevo' o el cliente a modificar
@@ -49,12 +50,12 @@ export default function Clientes() {
   const puedeRegistrar = PUEDEN_REGISTRAR.includes(usuario.rol);
   const puedeModificar = PUEDEN_MODIFICAR.includes(usuario.rol);
 
-  const cargar = useCallback(async (buscar) => {
+  const cargar = useCallback(async (filtros) => {
     // Si el usuario sigue escribiendo, solo cuenta la respuesta de la última búsqueda
     const numero = ++ultimaBusqueda.current;
     setBuscando(true);
     try {
-      const lista = await clientesApi.listar(buscar);
+      const lista = await clientesApi.listar(filtros);
       if (numero !== ultimaBusqueda.current) return;
       setClientes(lista);
       setEstado('listo');
@@ -65,11 +66,17 @@ export default function Clientes() {
     }
   }, []);
 
-  // Busca 300 ms después de que el usuario deja de escribir (debounce)
+  // Busca 300 ms después de que el usuario deja de escribir (debounce); el filtro aplica de una vez
+  const textoBuscado = texto.trim();
   useEffect(() => {
-    const espera = setTimeout(() => cargar(texto.trim()), texto ? 300 : 0);
+    const espera = setTimeout(() => cargar({ buscar: textoBuscado, clasificacion }), textoBuscado ? 300 : 0);
     return () => clearTimeout(espera);
-  }, [texto, cargar]);
+  }, [textoBuscado, clasificacion, cargar]);
+
+  const hayFiltros = Boolean(textoBuscado || clasificacion);
+  const descripcionFiltros = [textoBuscado && `para "${textoBuscado}"`, clasificacion && `en ${clasificacion}`]
+    .filter(Boolean)
+    .join(' ');
 
   const ordenados = useMemo(() => {
     const comparar = ORDENES[orden.campo];
@@ -107,20 +114,35 @@ export default function Clientes() {
         )}
       </div>
 
-      <div className="barra-busqueda">
-        <label htmlFor="buscar-cliente" className="solo-lector">
-          Buscar cliente
-        </label>
-        <Search aria-hidden="true" size={18} className="icono-busqueda" />
-        <input
-          id="buscar-cliente"
-          type="search"
-          autoComplete="off"
-          spellCheck={false}
-          placeholder="Nombre, teléfono, correo o DPI/NIT"
-          value={texto}
-          onChange={(e) => setTexto(e.target.value)}
-        />
+      <div className="filtros">
+        <div className="barra-busqueda">
+          <label htmlFor="buscar-cliente" className="solo-lector">
+            Buscar cliente
+          </label>
+          <Search aria-hidden="true" size={18} className="icono-busqueda" />
+          <input
+            id="buscar-cliente"
+            type="search"
+            autoComplete="off"
+            spellCheck={false}
+            placeholder="Nombre, teléfono, correo o DPI/NIT"
+            value={texto}
+            onChange={(e) => setTexto(e.target.value)}
+          />
+        </div>
+        <div className="filtro-clasificacion">
+          <label htmlFor="filtro-clasificacion" className="solo-lector">
+            Filtrar por clasificación
+          </label>
+          <select id="filtro-clasificacion" value={clasificacion} onChange={(e) => setClasificacion(e.target.value)}>
+            <option value="">Todas las clasificaciones</option>
+            {CLASIFICACIONES.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
       <p className="aviso-exito" role="status" hidden={!aviso}>
@@ -129,7 +151,9 @@ export default function Clientes() {
 
       <p className="conteo" aria-live="polite">
         {estado === 'listo' &&
-          (buscando ? 'Buscando…' : `${clientes.length} ${clientes.length === 1 ? 'cliente' : 'clientes'}${texto.trim() ? ` para "${texto.trim()}"` : ''}`)}
+          (buscando
+            ? 'Buscando…'
+            : `${clientes.length} ${clientes.length === 1 ? 'cliente' : 'clientes'}${descripcionFiltros ? ` ${descripcionFiltros}` : ''}`)}
       </p>
 
       {estado === 'cargando' && <p className="cargando" role="status">Cargando clientes…</p>}
@@ -137,7 +161,7 @@ export default function Clientes() {
       {estado === 'error' && (
         <div className="vacio">
           <p>No pudimos cargar los clientes. Revisa que el backend esté corriendo.</p>
-          <button type="button" className="boton-secundario" onClick={() => cargar(texto.trim())}>
+          <button type="button" className="boton-secundario" onClick={() => cargar({ buscar: textoBuscado, clasificacion })}>
             Intentar otra vez
           </button>
         </div>
@@ -146,8 +170,8 @@ export default function Clientes() {
       {estado === 'listo' && clientes.length === 0 && (
         <div className="vacio">
           <p>
-            {texto.trim()
-              ? 'No hay clientes que coincidan con la búsqueda. Revisa lo que escribiste o prueba con el teléfono.'
+            {hayFiltros
+              ? 'No hay clientes con esos filtros. Revisa lo que escribiste o elige "Todas las clasificaciones".'
               : `Todavía no hay clientes. ${puedeRegistrar ? 'Registra el primero con "Nuevo cliente".' : ''}`}
           </p>
         </div>

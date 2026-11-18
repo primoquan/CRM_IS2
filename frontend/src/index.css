@@ -870,10 +870,29 @@ textarea:focus-visible {
   white-space: nowrap;
 }
 
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
 .barra-busqueda {
   position: relative;
+  flex: 1 1 320px;
   max-width: 520px;
-  margin-bottom: 12px;
+}
+
+.filtro-clasificacion {
+  flex: 0 1 240px;
+}
+
+.bloque-clasificacion {
+  margin-bottom: 16px;
+}
+
+.bloque-clasificacion .selector-tipo {
+  margin-bottom: 8px;
 }
 
 .barra-busqueda input {
