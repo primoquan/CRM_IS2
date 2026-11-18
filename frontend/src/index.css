@@ -1,8 +1,12 @@
 :root {
   --verde: #385623;
+  --verde-medio: #4e7a32;
   --verde-claro: #e2efd9;
   --texto: #1f2933;
+  --gris: #5f6b5a;
+  --borde: #d9ded3;
   --fondo: #f6f7f4;
+  --rojo: #b42318;
   font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
   color: var(--texto);
   background: var(--fondo);
@@ -10,10 +14,81 @@
 
 * { box-sizing: border-box; }
 body { margin: 0; }
+h1 { color: var(--verde); margin-top: 0; }
 
-.contenedor { max-width: 720px; margin: 64px auto; padding: 0 16px; }
-h1 { color: var(--verde); margin-bottom: 4px; }
-.tarjeta { background: #fff; border: 1px solid #d9ded3; border-left: 6px solid var(--verde); border-radius: 8px; padding: 16px 20px; }
-.tarjeta h2 { font-size: 1rem; margin: 0 0 8px; }
-.ok { color: var(--verde); font-weight: 600; }
-.error { color: #b42318; font-weight: 600; }
+button {
+  font: inherit;
+  cursor: pointer;
+  border: none;
+  border-radius: 6px;
+  padding: 10px 16px;
+  background: var(--verde);
+  color: #fff;
+  font-weight: 600;
+}
+button:hover { background: var(--verde-medio); }
+button:disabled { opacity: 0.6; cursor: wait; }
+.boton-secundario { background: transparent; color: #fff; border: 1px solid rgba(255, 255, 255, 0.6); padding: 6px 12px; }
+.boton-secundario:hover { background: rgba(255, 255, 255, 0.15); }
+
+input {
+  font: inherit;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+input:focus { outline: 2px solid var(--verde-medio); border-color: transparent; }
+label { display: block; font-weight: 600; margin-bottom: 6px; }
+
+.mensaje-error { color: var(--rojo); background: #fdecea; border-radius: 6px; padding: 10px 12px; }
+.nota { color: var(--gris); }
+.cargando { padding: 32px; text-align: center; }
+
+/* Login */
+.pantalla-login { min-height: 100vh; display: grid; place-items: center; padding: 16px; }
+.tarjeta-login {
+  width: 100%;
+  max-width: 380px;
+  background: #fff;
+  border: 1px solid var(--borde);
+  border-top: 6px solid var(--verde);
+  border-radius: 10px;
+  padding: 32px 28px;
+}
+.tarjeta-login h1 { margin-bottom: 4px; }
+.tarjeta-login .subtitulo { color: var(--gris); margin: 0 0 24px; }
+.tarjeta-login button { width: 100%; margin-top: 4px; }
+
+/* Marco con menú */
+.barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 24px;
+  background: var(--verde);
+  color: #fff;
+}
+.marca { font-weight: 700; font-size: 1.1rem; }
+.menu { display: flex; flex-wrap: wrap; gap: 4px; flex: 1; }
+.menu a { color: #fff; text-decoration: none; padding: 6px 10px; border-radius: 6px; }
+.menu a:hover { background: rgba(255, 255, 255, 0.15); }
+.menu a.active { background: #fff; color: var(--verde); font-weight: 600; }
+.sesion { display: flex; align-items: center; gap: 12px; }
+.sesion small { opacity: 0.8; }
+.contenido { max-width: 1100px; margin: 0 auto; padding: 32px 24px; }
+
+.cuadricula { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; margin-top: 16px; }
+.tarjeta-opcion {
+  background: #fff;
+  border: 1px solid var(--borde);
+  border-left: 6px solid var(--verde);
+  border-radius: 8px;
+  padding: 20px;
+  color: var(--texto);
+  text-decoration: none;
+  font-weight: 600;
+}
+.tarjeta-opcion:hover { background: var(--verde-claro); }

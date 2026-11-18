@@ -28,7 +28,12 @@ Usuarios de prueba (contraseña `Prueba123` para los 3): `admin@autoventas.test`
 cd backend
 npm install
 ```
-Copiar `backend/.env.example` como `backend/.env` y poner la cadena de conexión de Supabase en `DATABASE_URL`. Después:
+Copiar `backend/.env.example` como `backend/.env` y llenar:
+
+- `DATABASE_URL`: la cadena de conexión de Supabase (botón **Connect**, opción **Session pooler**), sin los corchetes `[ ]` alrededor de la contraseña.
+- `JWT_SECRET`: una frase secreta de mínimo 32 caracteres. Sin ella el backend no arranca.
+
+Después:
 ```bash
 npm run dev
 ```

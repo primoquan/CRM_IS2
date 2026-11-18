@@ -1,6 +1,7 @@
 // Rutas de la API. Cada módulo (auth, usuarios, clientes, prospectos...) agrega aquí su router.
 import { Router } from 'express';
 import { query } from '../config/db.js';
+import authRoutes from './authRoutes.js';
 
 const router = Router();
 
@@ -13,5 +14,7 @@ router.get('/health', async (req, res) => {
     res.status(500).json({ ok: false, baseDeDatos: 'sin conexión', detalle: error.message });
   }
 });
+
+router.use('/auth', authRoutes);
 
 export default router;

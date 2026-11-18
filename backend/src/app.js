@@ -15,10 +15,14 @@ app.use((req, res) => {
   res.status(404).json({ mensaje: 'Ruta no encontrada' });
 });
 
-// Errores no controlados: se registran en la consola y al usuario se le da un mensaje general
+// Manejo de errores: los de negocio (con status, como 401 o 409) se devuelven con su mensaje;
+// los demás se registran en la consola y al usuario se le da un mensaje general.
 app.use((error, req, res, next) => {
+  if (error.status) {
+    return res.status(error.status).json({ mensaje: error.message });
+  }
   console.error(error);
-  res.status(error.status || 500).json({ mensaje: error.status ? error.message : 'Error interno del servidor' });
+  res.status(500).json({ mensaje: 'Error interno del servidor' });
 });
 
 export default app;

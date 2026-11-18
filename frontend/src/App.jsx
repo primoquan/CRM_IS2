@@ -1,34 +1,37 @@
-// Pantalla inicial del proyecto base: solo comprueba que el frontend llega a la API.
-// En la HU-01 se reemplaza por la pantalla de inicio de sesión.
-import { useEffect, useState } from 'react';
-
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
+// Rutas de la aplicación. Cada pantalla del menú se protege con los roles de config/menu.js.
+import { Navigate, Route, Routes } from 'react-router-dom';
+import Layout from './components/Layout.jsx';
+import RutaProtegida from './components/RutaProtegida.jsx';
+import { MENU } from './config/menu.js';
+import Inicio from './pages/Inicio.jsx';
+import Login from './pages/Login.jsx';
+import Proximamente from './pages/Proximamente.jsx';
 
 export default function App() {
-  const [estado, setEstado] = useState({ cargando: true });
-
-  useEffect(() => {
-    fetch(`${API_URL}/health`)
-      .then((respuesta) => respuesta.json())
-      .then((datos) => setEstado({ cargando: false, datos }))
-      .catch(() => setEstado({ cargando: false, error: true }));
-  }, []);
-
   return (
-    <main className="contenedor">
-      <h1>AutoVentas CRM</h1>
-      <p>Proyecto base: React + Node.js (Express) + PostgreSQL en Supabase.</p>
-      <div className="tarjeta">
-        <h2>Estado de la conexión</h2>
-        {estado.cargando && <p>Revisando la API...</p>}
-        {estado.error && <p className="error">No se pudo conectar con la API. ¿Está corriendo el backend?</p>}
-        {estado.datos && (
-          <p className={estado.datos.ok ? 'ok' : 'error'}>
-            API: activa · Base de datos: {estado.datos.baseDeDatos}
-            {estado.datos.ok && ` · Roles cargados: ${estado.datos.roles}`}
-          </p>
-        )}
-      </div>
-    </main>
+    <Routes>
+      <Route path="/login" element={<Login />} />
+      <Route
+        element={
+          <RutaProtegida>
+            <Layout />
+          </RutaProtegida>
+        }
+      >
+        <Route index element={<Inicio />} />
+        {MENU.filter((opcion) => opcion.historia).map((opcion) => (
+          <Route
+            key={opcion.ruta}
+            path={opcion.ruta}
+            element={
+              <RutaProtegida roles={opcion.roles}>
+                <Proximamente titulo={opcion.texto} historia={opcion.historia} />
+              </RutaProtegida>
+            }
+          />
+        ))}
+      </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   );
 }
