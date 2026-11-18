@@ -1,7 +1,6 @@
 // Recibe las peticiones de autenticación y devuelve la respuesta.
 import * as authService from '../services/authService.js';
-
-const CORREO_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import { CORREO_VALIDO } from '../utils/validaciones.js';
 
 // POST /api/auth/login  { correo, clave }
 export async function login(req, res, next) {
