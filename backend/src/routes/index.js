@@ -4,6 +4,7 @@ import { query } from '../config/db.js';
 import authRoutes from './authRoutes.js';
 import usuarioRoutes from './usuarioRoutes.js';
 import clienteRoutes from './clienteRoutes.js';
+import prospectoRoutes from './prospectoRoutes.js';
 
 const router = Router();
 
@@ -20,5 +21,6 @@ router.get('/health', async (req, res) => {
 router.use('/auth', authRoutes);
 router.use('/usuarios', usuarioRoutes);
 router.use('/clientes', clienteRoutes);
+router.use('/prospectos', prospectoRoutes);
 
 export default router;

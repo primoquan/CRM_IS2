@@ -15,3 +15,20 @@ export const pool = new pg.Pool({
 export function query(texto, parametros) {
   return pool.query(texto, parametros);
 }
+
+// Ejecuta varias consultas como una sola transacción: o se guardan todas o ninguna.
+// Uso: await transaccion(async (bd) => { await bd.query(...); await bd.query(...); });
+export async function transaccion(trabajo) {
+  const conexion = await pool.connect();
+  try {
+    await conexion.query('BEGIN');
+    const resultado = await trabajo(conexion);
+    await conexion.query('COMMIT');
+    return resultado;
+  } catch (error) {
+    await conexion.query('ROLLBACK');
+    throw error;
+  } finally {
+    conexion.release();
+  }
+}

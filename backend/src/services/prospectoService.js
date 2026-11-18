@@ -1,0 +1,84 @@
+// Reglas de los prospectos (HU-07 registrar; HU-08 y HU-09 se agregan después).
+import { transaccion } from '../config/db.js';
+import * as clienteRepository from '../repositories/clienteRepository.js';
+import * as prospectoRepository from '../repositories/prospectoRepository.js';
+import * as vehiculoRepository from '../repositories/vehiculoRepository.js';
+import { revisarDuplicado, validarDatos } from './clienteService.js';
+import { ErrorDeNegocio, UUID_VALIDO } from '../utils/validaciones.js';
+
+export const FUENTES = ['Visita', 'Llamada', 'Redes sociales', 'Referido'];
+
+// Fecha de hoy en Guatemala (YYYY-MM-DD), para no depender de la zona horaria del servidor
+function hoyEnGuatemala() {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Guatemala' }).format(new Date());
+}
+
+export function listar(usuario) {
+  // El Vendedor solo ve sus prospectos; el Gerente Comercial ve todos (Entregable 7)
+  const idAsignado = usuario.rol === 'Vendedor' ? usuario.id : null;
+  return prospectoRepository.listar({ idAsignado });
+}
+
+export function listarVehiculosDisponibles() {
+  return vehiculoRepository.listarNoVendidos();
+}
+
+export async function registrar(datos, usuario) {
+  const fuente = String(datos.fuente ?? '');
+  if (!FUENTES.includes(fuente)) {
+    throw new ErrorDeNegocio(400, 'Elige de dónde vino: visita, llamada, redes sociales o referido.');
+  }
+
+  const fecha = String(datos.fechaProximoContacto ?? '');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || Number.isNaN(Date.parse(fecha))) {
+    throw new ErrorDeNegocio(400, 'Elige la fecha del próximo contacto.');
+  }
+  if (fecha < hoyEnGuatemala()) {
+    throw new ErrorDeNegocio(400, 'La fecha del próximo contacto no puede ser anterior a hoy.');
+  }
+
+  const idVehiculo = String(datos.idVehiculo ?? '');
+  const vehiculo = UUID_VALIDO.test(idVehiculo) ? await vehiculoRepository.buscarPorId(idVehiculo) : null;
+  if (!vehiculo) {
+    throw new ErrorDeNegocio(400, 'Elige el vehículo que le interesa.');
+  }
+  if (vehiculo.estado === 'Vendido') {
+    throw new ErrorDeNegocio(400, `El ${vehiculo.marca} ${vehiculo.modelo} ${vehiculo.anio} ya se vendió. Elige otro vehículo.`);
+  }
+
+  // Criterio: si lo registra un vendedor, queda asignado a él.
+  // Si lo registra el Gerente, queda sin asignar hasta que lo asigne (HU-08).
+  const idAsignado = usuario.rol === 'Vendedor' ? usuario.id : null;
+
+  // Cliente existente o nuevo. Si es nuevo, se crea junto con el prospecto en una sola
+  // transacción: si algo falla, no queda un cliente suelto sin prospecto.
+  const id = await transaccion(async (bd) => {
+    let idCliente;
+    if (datos.clienteNuevo) {
+      // Criterio: si la persona no existe como cliente, se registra en ese momento como Potencial
+      const limpios = validarDatos(datos.clienteNuevo);
+      try {
+        await revisarDuplicado(limpios, null, bd);
+      } catch (error) {
+        if (error.status === 409) {
+          throw new ErrorDeNegocio(409, `${error.message} Búscalo en "Cliente existente".`);
+        }
+        throw error;
+      }
+      idCliente = await clienteRepository.crear({ ...limpios, idUsuarioCreador: usuario.id }, bd);
+    } else {
+      idCliente = String(datos.idCliente ?? '');
+      if (!UUID_VALIDO.test(idCliente) || !(await clienteRepository.buscarPorId(idCliente))) {
+        throw new ErrorDeNegocio(400, 'Elige el cliente o registra uno nuevo.');
+      }
+    }
+
+    // Criterio: el prospecto inicia en la etapa Nuevo (valor por defecto de la tabla)
+    return prospectoRepository.crear(
+      { idCliente, idVehiculo, fuente, fechaProximoContacto: fecha, idAsignado, idCreador: usuario.id },
+      bd,
+    );
+  });
+
+  return prospectoRepository.buscarPorId(id);
+}

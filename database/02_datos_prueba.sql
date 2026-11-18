@@ -39,10 +39,10 @@ INSERT INTO vehiculo (marca, modelo, anio, condicion, color, precio, kilometraje
     ('Toyota',     'RAV4',     2023, 'Usado', 'Negro',  255000.00,  30000, 'Automática', 'Híbrido',  'Disponible');
 
 -- 3 prospectos asignados al vendedor de prueba
-INSERT INTO prospecto (id_cliente, id_usuario_asignado, id_vehiculo_interes, fuente, etapa, fecha_proximo_contacto)
-SELECT c.id_cliente, u.id_usuario, v.id_vehiculo, p.fuente, p.etapa, CURRENT_DATE + p.dias
+INSERT INTO prospecto (id_cliente, id_usuario_asignado, id_vehiculo_interes, fuente, etapa, fecha_proximo_contacto, id_usuario_creador)
+SELECT c.id_cliente, u.id_usuario, v.id_vehiculo, p.fuente, p.etapa, CURRENT_DATE + p.dias, u.id_usuario
 FROM (VALUES
-        ('1000000000101', 'Toyota', 'Corolla', 'Visita a sala', 'Nuevo',      2),
+        ('1000000000101', 'Toyota', 'Corolla', 'Visita',        'Nuevo',      2),
         ('1000000000303', 'Honda',  'Civic',   'Referido',      'Contactado', 1),
         ('1000000000505', 'Mazda',  'CX-5',    'Llamada',       'Nuevo',      3)
      ) AS p (dpi_nit, marca, modelo, fuente, etapa, dias)
