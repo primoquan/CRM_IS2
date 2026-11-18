@@ -51,8 +51,32 @@ function validar(datos) {
   };
 }
 
-export function listar({ estado } = {}) {
-  return vehiculoRepository.listar({ estado: ESTADOS.includes(estado) ? estado : null });
+// Convierte un texto de la URL en número; vacío o inválido = sin filtro
+function numeroOpcional(valor) {
+  if (valor === undefined || valor === null || valor === '') return null;
+  const numero = Number(valor);
+  return Number.isFinite(numero) && numero >= 0 ? numero : null;
+}
+
+// HU-11: filtros por marca, condición, rango de precio y estado. Un filtro inválido se ignora.
+export function listar({ estado, marca, condicion, precioMin, precioMax } = {}) {
+  const marcaLimpia = String(marca ?? '').trim().slice(0, 50);
+  return vehiculoRepository.listar({
+    estado: ESTADOS.includes(estado) ? estado : null,
+    marca: marcaLimpia || null,
+    condicion: CONDICIONES.includes(condicion) ? condicion : null,
+    precioMin: numeroOpcional(precioMin),
+    precioMax: numeroOpcional(precioMax),
+  });
+}
+
+export function inventario() {
+  return vehiculoRepository.inventario();
+}
+
+// HU-11: para cotizar solo se ofrecen vehículos Disponibles (un Vendido nunca aparece)
+export function listarParaCotizar() {
+  return vehiculoRepository.listar({ estado: 'Disponible' });
 }
 
 export async function registrar(datos) {

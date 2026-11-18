@@ -12,13 +12,31 @@ export async function listarNoVendidos() {
   return rows;
 }
 
-// Catálogo con filtro opcional por estado (Disponible, Reservado, Vendido)
-export async function listar({ estado = null } = {}) {
+// HU-11: catálogo con filtros opcionales por marca, condición, rango de precio y estado
+export async function listar({ estado = null, marca = null, condicion = null, precioMin = null, precioMax = null } = {}) {
   const { rows } = await query(
     `SELECT ${CAMPOS} FROM vehiculo
       WHERE ($1::varchar IS NULL OR estado = $1)
+        AND ($2::varchar IS NULL OR LOWER(marca) = LOWER($2))
+        AND ($3::varchar IS NULL OR condicion = $3)
+        AND ($4::numeric IS NULL OR precio >= $4)
+        AND ($5::numeric IS NULL OR precio <= $5)
       ORDER BY marca, modelo, anio DESC`,
-    [estado],
+    [estado, marca, condicion, precioMin, precioMax],
+  );
+  return rows;
+}
+
+// HU-11: inventario básico, cuántas unidades hay de cada modelo según su estado
+export async function inventario() {
+  const { rows } = await query(
+    `SELECT marca, modelo,
+            COUNT(*) FILTER (WHERE estado = 'Disponible')::int AS disponibles,
+            COUNT(*) FILTER (WHERE estado = 'Reservado')::int AS reservados,
+            COUNT(*) FILTER (WHERE estado = 'Vendido')::int AS vendidos
+       FROM vehiculo
+      GROUP BY marca, modelo
+      ORDER BY disponibles DESC, marca, modelo`,
   );
   return rows;
 }

@@ -8,6 +8,8 @@ const router = Router();
 router.use(verificarToken);
 
 router.get('/', vehiculoController.listar);
+router.get('/inventario', vehiculoController.inventario);
+router.get('/para-cotizar', vehiculoController.paraCotizar);
 router.post('/', permitirRoles('Administrador'), vehiculoController.registrar);
 router.put('/:id', permitirRoles('Administrador'), vehiculoController.actualizar);
 

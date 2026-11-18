@@ -1,4 +1,5 @@
-// Catálogo de vehículos. HU-10: el Administrador registra y edita. Todos consultan y filtran por estado.
+// Catálogo de vehículos. HU-10: el Administrador registra y edita.
+// HU-11: todos filtran por marca, condición, precio y estado, y ven el inventario por modelo.
 import { useCallback, useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { vehiculosApi } from '../api/vehiculos.js';
@@ -9,29 +10,39 @@ import Dialogo from '../components/Dialogo.jsx';
 import VehiculoFormulario from '../components/VehiculoFormulario.jsx';
 
 const ESTADOS = ['Disponible', 'Reservado', 'Vendido'];
+const FILTROS_VACIOS = { marca: '', condicion: '', precioMin: '', precioMax: '', estado: '' };
 const KM = new Intl.NumberFormat('es-GT');
 
 export default function Vehiculos() {
   const { usuario } = useAuth();
   const esAdmin = usuario.rol === ROLES.ADMIN;
   const [vehiculos, setVehiculos] = useState([]);
-  const [filtro, setFiltro] = useState('');
+  const [filtros, setFiltros] = useState(FILTROS_VACIOS);
+  const [inventario, setInventario] = useState([]);
   const [estado, setEstado] = useState('cargando');
   const [aviso, setAviso] = useState('');
   const [editando, setEditando] = useState(null); // null | 'nuevo' | vehículo
 
-  const cargar = useCallback(async (estadoFiltro) => {
+  const cargar = useCallback(async (filtrosActuales) => {
     try {
-      setVehiculos(await vehiculosApi.listar(estadoFiltro));
+      const [lista, resumen] = await Promise.all([vehiculosApi.listar(filtrosActuales), vehiculosApi.inventario()]);
+      setVehiculos(lista);
+      setInventario(resumen);
       setEstado('listo');
     } catch {
       setEstado('error');
     }
   }, []);
 
+  // Los precios se escriben: se espera 400 ms después de la última tecla antes de buscar
   useEffect(() => {
-    cargar(filtro);
-  }, [filtro, cargar]);
+    const espera = setTimeout(() => cargar(filtros), 400);
+    return () => clearTimeout(espera);
+  }, [filtros, cargar]);
+
+  const marcas = [...new Set(inventario.map((i) => i.marca))];
+  const hayFiltros = Object.values(filtros).some(Boolean);
+  const cambiarFiltro = (e) => setFiltros((f) => ({ ...f, [e.target.name]: e.target.value }));
 
   async function guardar(datos) {
     if (editando === 'nuevo') {
@@ -42,7 +53,7 @@ export default function Vehiculos() {
       setAviso(`Cambios de ${v.marca} ${v.modelo} ${v.anio} guardados.`);
     }
     setEditando(null);
-    cargar(filtro);
+    cargar(filtros);
   }
 
   return (
@@ -60,13 +71,77 @@ export default function Vehiculos() {
         )}
       </div>
 
-      <div className="filtros">
-        <div className="filtro-clasificacion">
-          <label htmlFor="filtro-estado" className="solo-lector">
-            Filtrar por estado
-          </label>
-          <select id="filtro-estado" value={filtro} onChange={(e) => setFiltro(e.target.value)}>
-            <option value="">Todos los estados</option>
+      {inventario.length > 0 && (
+        <details className="inventario">
+          <summary>
+            Inventario por modelo: {inventario.reduce((t, i) => t + i.disponibles, 0)} disponibles de{' '}
+            {inventario.reduce((t, i) => t + i.disponibles + i.reservados + i.vendidos, 0)}
+          </summary>
+          <table className="tabla tabla-compacta">
+            <caption className="solo-lector">Unidades por modelo según su estado</caption>
+            <thead>
+              <tr>
+                <th scope="col">Modelo</th>
+                <th scope="col">Disponibles</th>
+                <th scope="col">Reservados</th>
+                <th scope="col">Vendidos</th>
+              </tr>
+            </thead>
+            <tbody>
+              {inventario.map((i) => (
+                <tr key={`${i.marca}-${i.modelo}`} className={i.disponibles === 0 ? 'fila-inactiva' : undefined}>
+                  <td data-etiqueta="Modelo">
+                    {i.marca} {i.modelo}
+                  </td>
+                  <td data-etiqueta="Disponibles" className="celda-numero">
+                    <strong>{i.disponibles}</strong>
+                  </td>
+                  <td data-etiqueta="Reservados" className="celda-numero">
+                    {i.reservados}
+                  </td>
+                  <td data-etiqueta="Vendidos" className="celda-numero">
+                    {i.vendidos}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </details>
+      )}
+
+      <fieldset className="filtros filtros-vehiculos">
+        <legend className="solo-lector">Filtrar el catálogo</legend>
+        <div>
+          <label htmlFor="filtro-marca">Marca</label>
+          <select id="filtro-marca" name="marca" value={filtros.marca} onChange={cambiarFiltro}>
+            <option value="">Todas</option>
+            {marcas.map((m) => (
+              <option key={m} value={m}>
+                {m}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="filtro-condicion">Condición</label>
+          <select id="filtro-condicion" name="condicion" value={filtros.condicion} onChange={cambiarFiltro}>
+            <option value="">Nuevo y usado</option>
+            <option value="Nuevo">Nuevo</option>
+            <option value="Usado">Usado</option>
+          </select>
+        </div>
+        <div>
+          <label htmlFor="filtro-precioMin">Precio desde (Q)</label>
+          <input id="filtro-precioMin" name="precioMin" type="number" inputMode="numeric" min="0" step="5000" placeholder="0" value={filtros.precioMin} onChange={cambiarFiltro} />
+        </div>
+        <div>
+          <label htmlFor="filtro-precioMax">Precio hasta (Q)</label>
+          <input id="filtro-precioMax" name="precioMax" type="number" inputMode="numeric" min="0" step="5000" placeholder="Sin límite" value={filtros.precioMax} onChange={cambiarFiltro} />
+        </div>
+        <div>
+          <label htmlFor="filtro-estado">Estado</label>
+          <select id="filtro-estado" name="estado" value={filtros.estado} onChange={cambiarFiltro}>
+            <option value="">Todos</option>
             {ESTADOS.map((e) => (
               <option key={e} value={e}>
                 {e}
@@ -74,7 +149,12 @@ export default function Vehiculos() {
             ))}
           </select>
         </div>
-      </div>
+        {hayFiltros && (
+          <button type="button" className="boton-texto limpiar-filtros" onClick={() => setFiltros(FILTROS_VACIOS)}>
+            Quitar filtros
+          </button>
+        )}
+      </fieldset>
 
       <p className="aviso-exito" role="status" hidden={!aviso}>
         {aviso}
@@ -91,7 +171,7 @@ export default function Vehiculos() {
       )}
       {estado === 'listo' && vehiculos.length === 0 && (
         <div className="vacio">
-          <p>No hay vehículos con ese estado.</p>
+          <p>No hay vehículos con esos filtros. Prueba con otro rango de precio o quita los filtros.</p>
         </div>
       )}
 
