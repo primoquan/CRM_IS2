@@ -6,6 +6,7 @@
 DROP TABLE IF EXISTS venta, cotizacion, prospecto, interaccion, vehiculo, cliente, usuario, rol CASCADE;
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto; -- para gen_random_uuid()
+CREATE EXTENSION IF NOT EXISTS unaccent; -- para buscar sin importar tildes (HU-04)
 
 -- Roles del sistema (los da el enunciado)
 CREATE TABLE rol (
@@ -37,7 +38,10 @@ CREATE TABLE cliente (
     clasificacion       VARCHAR(20) NOT NULL DEFAULT 'Potencial'
                         CHECK (clasificacion IN ('Potencial', 'Activo', 'Frecuente', 'Inactivo')),
     id_usuario_creador  UUID REFERENCES usuario (id_usuario),
-    creado_en           TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    creado_en           TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    -- HU-04: fecha y usuario de la última modificación
+    actualizado_en      TIMESTAMPTZ,
+    id_usuario_modifico UUID REFERENCES usuario (id_usuario)
 );
 
 CREATE UNIQUE INDEX uq_cliente_correo ON cliente (LOWER(correo));
@@ -115,7 +119,7 @@ CREATE TABLE venta (
 );
 
 -- Índices para las búsquedas más comunes
-CREATE INDEX idx_cliente_nombre ON cliente (nombre);
+CREATE INDEX idx_cliente_nombre_minusculas ON cliente (LOWER(nombre));
 CREATE INDEX idx_prospecto_asignado ON prospecto (id_usuario_asignado);
 CREATE INDEX idx_interaccion_cliente ON interaccion (id_cliente, fecha);
 

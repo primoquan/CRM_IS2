@@ -3,14 +3,31 @@ import { query } from '../config/db.js';
 
 const CAMPOS_CLIENTE = `
   c.id_cliente AS id, c.nombre, c.dpi_nit, c.telefono, c.correo, c.direccion,
-  c.clasificacion, c.creado_en, u.nombre AS registrado_por`;
+  c.clasificacion, c.creado_en, u.nombre AS registrado_por,
+  c.actualizado_en, m.nombre AS modificado_por`;
 
-export async function listar() {
+const UNIONES_CLIENTE = `
+  FROM cliente c
+  LEFT JOIN usuario u ON u.id_usuario = c.id_usuario_creador
+  LEFT JOIN usuario m ON m.id_usuario = c.id_usuario_modifico`;
+
+// HU-04: busca por nombre (sin importar tildes), teléfono, correo o DPI/NIT. Sin texto, devuelve todos.
+// El teléfono se compara solo con sus dígitos, así "5555 1234" encuentra "5555-1234".
+export async function listar({ buscar = '' } = {}) {
+  // % y _ son comodines en ILIKE: se escapan para buscarlos como texto normal
+  const texto = buscar.trim().replace(/[\\%_]/g, '\\$&');
+  const digitos = buscar.replace(/\D/g, '');
   const { rows } = await query(
     `SELECT ${CAMPOS_CLIENTE}
-       FROM cliente c
-       LEFT JOIN usuario u ON u.id_usuario = c.id_usuario_creador
-      ORDER BY c.creado_en DESC, c.nombre`,
+     ${UNIONES_CLIENTE}
+      WHERE $1 = ''
+         OR unaccent(c.nombre) ILIKE '%' || unaccent($1) || '%'
+         OR c.correo ILIKE '%' || $1 || '%'
+         OR c.dpi_nit ILIKE '%' || $1 || '%'
+         OR ($2 <> '' AND REPLACE(c.telefono, '-', '') LIKE '%' || $2 || '%')
+      ORDER BY c.creado_en DESC, c.nombre
+      LIMIT 200`,
+    [texto, digitos],
   );
   return rows;
 }
@@ -18,8 +35,7 @@ export async function listar() {
 export async function buscarPorId(idCliente) {
   const { rows } = await query(
     `SELECT ${CAMPOS_CLIENTE}
-       FROM cliente c
-       LEFT JOIN usuario u ON u.id_usuario = c.id_usuario_creador
+     ${UNIONES_CLIENTE}
       WHERE c.id_cliente = $1`,
     [idCliente],
   );
@@ -27,14 +43,15 @@ export async function buscarPorId(idCliente) {
 }
 
 // Devuelve el cliente que ya usa ese DPI/NIT o ese correo (para avisar del duplicado)
-export async function buscarDuplicado({ dpiNit, correo }) {
+// exceptoId: al editar, el propio cliente no cuenta como duplicado
+export async function buscarDuplicado({ dpiNit, correo, exceptoId = null }) {
   const { rows } = await query(
     `SELECT nombre, dpi_nit, correo
        FROM cliente
-      WHERE ($1::varchar IS NOT NULL AND dpi_nit = $1)
-         OR LOWER(correo) = LOWER($2)
+      WHERE (($1::varchar IS NOT NULL AND dpi_nit = $1) OR LOWER(correo) = LOWER($2))
+        AND ($3::uuid IS NULL OR id_cliente <> $3::uuid)
       LIMIT 1`,
-    [dpiNit, correo],
+    [dpiNit, correo, exceptoId],
   );
   return rows[0] || null;
 }
@@ -47,4 +64,15 @@ export async function crear({ nombre, dpiNit, telefono, correo, direccion, idUsu
     [nombre, dpiNit, telefono, correo, direccion, idUsuarioCreador],
   );
   return rows[0].id;
+}
+
+// HU-04: guarda los datos nuevos con la fecha y el usuario del cambio
+export async function actualizar(idCliente, { nombre, dpiNit, telefono, correo, direccion, idUsuarioModifico }) {
+  await query(
+    `UPDATE cliente
+        SET nombre = $1, dpi_nit = $2, telefono = $3, correo = $4, direccion = $5,
+            actualizado_en = NOW(), id_usuario_modifico = $6
+      WHERE id_cliente = $7`,
+    [nombre, dpiNit, telefono, correo, direccion, idUsuarioModifico, idCliente],
+  );
 }

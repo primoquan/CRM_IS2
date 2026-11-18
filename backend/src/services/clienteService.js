@@ -1,6 +1,6 @@
 // Reglas para registrar clientes (HU-03).
 import * as clienteRepository from '../repositories/clienteRepository.js';
-import { CORREO_VALIDO, ErrorDeNegocio } from '../utils/validaciones.js';
+import { CORREO_VALIDO, ErrorDeNegocio, UUID_VALIDO } from '../utils/validaciones.js';
 
 // Teléfono de Guatemala: 8 dígitos (puede venir con +502, espacios o guion). Se guarda como 5555-5555.
 function normalizarTelefono(texto) {
@@ -18,11 +18,12 @@ function normalizarDpiNit(texto) {
   return { valor, valido };
 }
 
-export function listar() {
-  return clienteRepository.listar();
+export function listar({ buscar } = {}) {
+  return clienteRepository.listar({ buscar: String(buscar ?? '').slice(0, 100) });
 }
 
-export async function registrar(datos, idUsuario) {
+// Revisa y limpia los datos del formulario (se usa al registrar y al editar)
+function validarDatos(datos) {
   const nombre = String(datos.nombre ?? '').trim();
   if (nombre.length < 3 || nombre.length > 120) {
     throw new ErrorDeNegocio(400, 'Escribe el nombre del cliente (de 3 a 120 caracteres).');
@@ -48,21 +49,34 @@ export async function registrar(datos, idUsuario) {
     throw new ErrorDeNegocio(400, 'La dirección puede tener hasta 300 caracteres.');
   }
 
-  // Criterio: avisa si ya existe un cliente con el mismo DPI, NIT o correo
-  const duplicado = await clienteRepository.buscarDuplicado({ dpiNit: dpiNit.valor, correo });
+  return { nombre, telefono, correo, dpiNit: dpiNit.valor, direccion: direccion || null };
+}
+
+// Criterio HU-03: avisa si ya existe un cliente con el mismo DPI, NIT o correo
+async function revisarDuplicado(limpios, exceptoId = null) {
+  const duplicado = await clienteRepository.buscarDuplicado({ dpiNit: limpios.dpiNit, correo: limpios.correo, exceptoId });
   if (duplicado) {
-    const campo = dpiNit.valor && duplicado.dpi_nit === dpiNit.valor ? 'ese DPI/NIT' : 'ese correo';
+    const campo = limpios.dpiNit && duplicado.dpi_nit === limpios.dpiNit ? 'ese DPI/NIT' : 'ese correo';
     throw new ErrorDeNegocio(409, `Ya existe un cliente con ${campo}: ${duplicado.nombre}.`);
   }
+}
 
-  // Criterio: queda registrado con la fecha (automática) y el vendedor que lo creó
-  const id = await clienteRepository.crear({
-    nombre,
-    dpiNit: dpiNit.valor,
-    telefono,
-    correo,
-    direccion: direccion || null,
-    idUsuarioCreador: idUsuario,
-  });
+export async function registrar(datos, idUsuario) {
+  const limpios = validarDatos(datos);
+  await revisarDuplicado(limpios);
+
+  // Criterio HU-03: queda registrado con la fecha (automática) y el vendedor que lo creó
+  const id = await clienteRepository.crear({ ...limpios, idUsuarioCreador: idUsuario });
   return clienteRepository.buscarPorId(id);
+}
+
+// HU-04: modificar los datos del cliente, guardando la fecha del cambio
+export async function actualizar(idCliente, datos, idUsuario) {
+  if (!UUID_VALIDO.test(idCliente) || !(await clienteRepository.buscarPorId(idCliente))) {
+    throw new ErrorDeNegocio(404, 'No encontramos ese cliente.');
+  }
+  const limpios = validarDatos(datos);
+  await revisarDuplicado(limpios, idCliente);
+  await clienteRepository.actualizar(idCliente, { ...limpios, idUsuarioModifico: idUsuario });
+  return clienteRepository.buscarPorId(idCliente);
 }

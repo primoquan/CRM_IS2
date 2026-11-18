@@ -1,6 +1,7 @@
-// Formulario para registrar un cliente (HU-03).
+// Formulario para registrar (HU-03) o modificar (HU-04) un cliente.
 import { useState } from 'react';
 import { CircleAlert } from 'lucide-react';
+import { formatearFechaHora } from '../utils/formato.js';
 
 const CORREO_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -23,8 +24,15 @@ function validar(datos) {
   return errores;
 }
 
-export default function ClienteFormulario({ alGuardar, alCancelar }) {
-  const [datos, setDatos] = useState({ nombre: '', telefono: '', correo: '', dpiNit: '', direccion: '' });
+export default function ClienteFormulario({ cliente, alGuardar, alCancelar }) {
+  const esNuevo = !cliente;
+  const [datos, setDatos] = useState({
+    nombre: cliente?.nombre ?? '',
+    telefono: cliente?.telefono ?? '',
+    correo: cliente?.correo ?? '',
+    dpiNit: cliente?.dpi_nit ?? '',
+    direccion: cliente?.direccion ?? '',
+  });
   const [errores, setErrores] = useState({});
   const [errorServidor, setErrorServidor] = useState('');
   const [guardando, setGuardando] = useState(false);
@@ -142,6 +150,13 @@ export default function ClienteFormulario({ alGuardar, alCancelar }) {
         <textarea id="cliente-direccion" name="direccion" rows={2} maxLength={300} value={datos.direccion} onChange={cambiar} />
       </div>
 
+      {cliente?.actualizado_en && (
+        <p className="ayuda ultima-modificacion">
+          Última modificación: {formatearFechaHora(cliente.actualizado_en)}
+          {cliente.modificado_por ? `, por ${cliente.modificado_por}` : ''}.
+        </p>
+      )}
+
       <p className="mensaje-error" role="alert" hidden={!errorServidor}>
         <CircleAlert aria-hidden="true" size={18} />
         {errorServidor}
@@ -152,7 +167,7 @@ export default function ClienteFormulario({ alGuardar, alCancelar }) {
           Cancelar
         </button>
         <button type="submit" className="boton-principal" disabled={guardando}>
-          {guardando ? 'Guardando…' : 'Registrar cliente'}
+          {guardando ? 'Guardando…' : esNuevo ? 'Registrar cliente' : 'Guardar cambios'}
         </button>
       </div>
     </form>

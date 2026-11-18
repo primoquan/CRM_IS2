@@ -1,9 +1,9 @@
 // Recibe las peticiones del módulo de clientes.
 import * as clienteService from '../services/clienteService.js';
 
-// GET /api/clientes
+// GET /api/clientes?buscar=texto  (HU-04: buscar por nombre, teléfono, correo o DPI/NIT)
 export async function listar(req, res) {
-  res.json({ clientes: await clienteService.listar() });
+  res.json({ clientes: await clienteService.listar({ buscar: req.query.buscar }) });
 }
 
 // POST /api/clientes  { nombre, telefono, correo, dpiNit?, direccion? }  (HU-03)
@@ -13,6 +13,19 @@ export async function registrar(req, res) {
     res.status(201).json({ cliente });
   } catch (error) {
     // Si dos personas registran el mismo cliente al mismo tiempo, la base de datos lo detiene
+    if (error.code === '23505') {
+      return res.status(409).json({ mensaje: 'Ya existe un cliente con ese DPI/NIT o correo.' });
+    }
+    throw error;
+  }
+}
+
+// PUT /api/clientes/:id  { nombre, telefono, correo, dpiNit?, direccion? }  (HU-04)
+export async function actualizar(req, res) {
+  try {
+    const cliente = await clienteService.actualizar(req.params.id, req.body ?? {}, req.usuario.id);
+    res.json({ cliente });
+  } catch (error) {
     if (error.code === '23505') {
       return res.status(409).json({ mensaje: 'Ya existe un cliente con ese DPI/NIT o correo.' });
     }
