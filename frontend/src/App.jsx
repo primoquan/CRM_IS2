@@ -6,6 +6,12 @@ import { MENU } from './config/menu.js';
 import Inicio from './pages/Inicio.jsx';
 import Login from './pages/Login.jsx';
 import Proximamente from './pages/Proximamente.jsx';
+import Usuarios from './pages/Usuarios.jsx';
+
+// Pantallas ya programadas. Las demás opciones del menú muestran "Próximamente".
+const PANTALLAS = {
+  '/usuarios': Usuarios,
+};
 
 export default function App() {
   return (
@@ -19,17 +25,24 @@ export default function App() {
         }
       >
         <Route index element={<Inicio />} />
-        {MENU.filter((opcion) => opcion.historia).map((opcion) => (
-          <Route
-            key={opcion.ruta}
-            path={opcion.ruta}
-            element={
-              <RutaProtegida roles={opcion.roles}>
-                <Proximamente titulo={opcion.texto} descripcion={opcion.descripcion} historia={opcion.historia} />
-              </RutaProtegida>
-            }
-          />
-        ))}
+        {MENU.filter((opcion) => opcion.historia).map((opcion) => {
+          const Pantalla = PANTALLAS[opcion.ruta];
+          return (
+            <Route
+              key={opcion.ruta}
+              path={opcion.ruta}
+              element={
+                <RutaProtegida roles={opcion.roles}>
+                  {Pantalla ? (
+                    <Pantalla />
+                  ) : (
+                    <Proximamente titulo={opcion.texto} descripcion={opcion.descripcion} historia={opcion.historia} />
+                  )}
+                </RutaProtegida>
+              }
+            />
+          );
+        })}
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
