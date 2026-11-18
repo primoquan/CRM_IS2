@@ -1,8 +1,11 @@
-// Cotización en un formato claro para el cliente, lista para imprimir (HU-12).
+// Cotización en un formato claro para el cliente, lista para imprimir (HU-12),
+// con el seguimiento y la conversión a venta (HU-13).
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { ArrowLeft, Printer } from 'lucide-react';
 import { cotizacionesApi } from '../api/cotizaciones.js';
+import { useAuth } from '../context/AuthContext.jsx';
+import SeguimientoCotizacion from '../components/SeguimientoCotizacion.jsx';
 import { formatearDia, formatearQuetzales } from '../utils/formato.js';
 
 const KM = new Intl.NumberFormat('es-GT');
@@ -10,6 +13,7 @@ const KM = new Intl.NumberFormat('es-GT');
 export default function DetalleCotizacion() {
   const { id } = useParams();
   const recienCreada = useLocation().state?.recienCreada;
+  const { usuario } = useAuth();
   const [cotizacion, setCotizacion] = useState(null);
   const [error, setError] = useState('');
 
@@ -35,10 +39,18 @@ export default function DetalleCotizacion() {
         )}
       </div>
 
-      {recienCreada && cotizacion && (
+      {recienCreada && cotizacion && cotizacion.estado === 'Enviada' && (
         <p className="aviso-exito no-imprimir" role="status">
           Cotización {cotizacion.numero} generada. El prospecto quedó en etapa {cotizacion.etapa_prospecto}.
         </p>
+      )}
+
+      {cotizacion && (
+        <SeguimientoCotizacion
+          cotizacion={cotizacion}
+          esDueno={cotizacion.id_vendedor === usuario.id}
+          alCambiar={setCotizacion}
+        />
       )}
 
       {error && (

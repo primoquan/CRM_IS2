@@ -14,14 +14,17 @@ const CAMPOS = `
   p.id_prospecto, p.etapa AS etapa_prospecto,
   c.id_cliente, c.nombre AS cliente, c.telefono AS cliente_telefono, c.correo AS cliente_correo, c.dpi_nit AS cliente_dpi_nit,
   v.id_vehiculo, v.marca, v.modelo, v.anio, v.condicion, v.color, v.kilometraje, v.transmision, v.combustible,
-  u.id_usuario AS id_vendedor, u.nombre AS vendedor, u.correo AS vendedor_correo`;
+  u.id_usuario AS id_vendedor, u.nombre AS vendedor, u.correo AS vendedor_correo,
+  -- HU-13: si ya se convirtió en venta
+  ve.id_venta, ve.fecha_venta, ve.forma_pago, ve.monto_final`;
 
 const UNIONES = `
   FROM cotizacion co
   JOIN prospecto p ON p.id_prospecto = co.id_prospecto
   JOIN cliente c ON c.id_cliente = p.id_cliente
   JOIN vehiculo v ON v.id_vehiculo = co.id_vehiculo
-  JOIN usuario u ON u.id_usuario = co.id_usuario`;
+  JOIN usuario u ON u.id_usuario = co.id_usuario
+  LEFT JOIN venta ve ON ve.id_cotizacion = co.id_cotizacion`;
 
 // El Vendedor ve las suyas (idVendedor) y el Gerente todas (null)
 export async function listar({ idVendedor = null } = {}) {
@@ -56,4 +59,25 @@ export async function crear(datos, bd) {
     [datos.idProspecto, datos.idVehiculo, datos.idUsuario, datos.numero, datos.vigenciaDias, datos.precioLista, datos.descuento, datos.total],
   );
   return rows[0].id;
+}
+
+// HU-13: cambiar el estado (Aceptada, Rechazada o Vencida)
+export async function cambiarEstado(idCotizacion, estado, bd = { query }) {
+  await bd.query(`UPDATE cotizacion SET estado = $1 WHERE id_cotizacion = $2`, [estado, idCotizacion]);
+}
+
+// HU-13: lee la cotización bloqueándola dentro de la transacción, para que dos personas
+// no la conviertan en venta al mismo tiempo
+export async function bloquearParaVenta(idCotizacion, bd) {
+  const { rows } = await bd.query(
+    `SELECT co.id_cotizacion AS id, co.estado, co.total, co.id_vehiculo, co.id_prospecto, co.id_usuario,
+            (co.fecha_emision + co.vigencia_dias) < ${HOY_GT} AS vencida,
+            p.id_cliente
+       FROM cotizacion co
+       JOIN prospecto p ON p.id_prospecto = co.id_prospecto
+      WHERE co.id_cotizacion = $1
+      FOR UPDATE OF co`,
+    [idCotizacion],
+  );
+  return rows[0] || null;
 }

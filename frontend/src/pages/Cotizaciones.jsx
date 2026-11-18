@@ -112,7 +112,11 @@ export default function Cotizaciones() {
                   {formatearDia(c.vigente_hasta)}
                 </td>
                 <td data-etiqueta="Estado">
-                  <span className={`etapa estado-cotizacion-${c.estado.toLowerCase()}`}>{c.estado}</span>
+                  {c.id_venta ? (
+                    <span className="etapa estado-cotizacion-vendida">Vendida</span>
+                  ) : (
+                    <span className={`etapa estado-cotizacion-${c.estado.toLowerCase()}`}>{c.estado}</span>
+                  )}
                 </td>
                 {!esVendedor && <td data-etiqueta="Vendedor">{c.vendedor}</td>}
               </tr>

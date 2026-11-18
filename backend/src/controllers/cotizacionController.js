@@ -15,3 +15,13 @@ export async function obtener(req, res) {
 export async function generar(req, res) {
   res.status(201).json({ cotizacion: await cotizacionService.generar(req.body ?? {}, req.usuario) });
 }
+
+// PATCH /api/cotizaciones/:id/estado  { estado }  (HU-13, Vendedor)
+export async function cambiarEstado(req, res) {
+  res.json({ cotizacion: await cotizacionService.cambiarEstado(req.params.id, req.body?.estado, req.usuario) });
+}
+
+// POST /api/cotizaciones/:id/convertir-venta  { formaPago }  (HU-13, Vendedor)
+export async function convertirEnVenta(req, res) {
+  res.status(201).json({ cotizacion: await cotizacionService.convertirEnVenta(req.params.id, req.body ?? {}, req.usuario) });
+}
