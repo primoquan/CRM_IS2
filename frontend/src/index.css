@@ -1411,6 +1411,249 @@ th[aria-sort='descending'] .boton-orden {
   color: var(--texto-suave);
 }
 
+/* HU-14: reportes */
+.periodo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: 16px;
+}
+
+.periodo-rapido {
+  margin: 0;
+}
+
+.periodo-rapido button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  background: var(--superficie);
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.periodo-rapido button:hover {
+  border-color: var(--texto-suave);
+}
+
+.periodo-rapido button.seleccionado {
+  border-color: var(--verde);
+  background: var(--verde-suave);
+  color: var(--verde-oscuro);
+  font-weight: 600;
+}
+
+.periodo-rapido button:focus-visible {
+  outline: 3px solid var(--verde);
+  outline-offset: 2px;
+}
+
+.periodo-fechas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.periodo-fechas label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.reporte[aria-busy='true'] {
+  opacity: 0.6;
+}
+
+.reporte-periodo {
+  margin: 0 0 8px;
+  color: var(--texto-suave);
+}
+
+/* La franja de cifras imita la línea de carretera: borde ámbar punteado */
+.reporte-resumen {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr;
+  margin: 0 0 24px;
+  border: 1px solid var(--linea);
+  border-top: 4px dashed var(--ambar);
+  border-radius: var(--radio);
+  background: var(--superficie);
+}
+
+.reporte-resumen > div {
+  padding: 16px 20px;
+}
+
+.reporte-resumen > div + div {
+  border-left: 1px solid var(--linea);
+}
+
+.reporte-resumen dt {
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+.reporte-resumen dd {
+  margin: 4px 0 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-stretch: 112%;
+  font-variant-numeric: tabular-nums;
+}
+
+.reporte-resumen .reporte-cifra-principal {
+  color: var(--verde-oscuro);
+  font-size: clamp(1.6rem, 3.5vw, 2.2rem);
+  font-stretch: 125%;
+}
+
+.reporte-columnas {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 24px;
+}
+
+.reporte-bloque {
+  margin-bottom: 24px;
+}
+
+.reporte-bloque h2 {
+  margin: 0 0 10px;
+  font-size: 1.1rem;
+}
+
+.barra-parte {
+  display: inline-block;
+  width: 80px;
+  height: 8px;
+  margin-right: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--fondo);
+  vertical-align: middle;
+}
+
+.barra-relleno {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--verde);
+}
+
+.barra-texto {
+  font-variant-numeric: tabular-nums;
+}
+
+.top-vehiculos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: top;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  background: var(--superficie);
+}
+
+.top-vehiculos li {
+  position: relative;
+  padding: 12px 16px 12px 52px;
+  counter-increment: top;
+}
+
+.top-vehiculos li + li {
+  border-top: 1px solid var(--linea);
+}
+
+.top-vehiculos li::before {
+  content: counter(top);
+  position: absolute;
+  top: 12px;
+  left: 16px;
+  width: 24px;
+  color: var(--texto-suave);
+  font-weight: 700;
+  font-stretch: 125%;
+  text-align: center;
+}
+
+.top-vehiculos li:first-child::before {
+  color: var(--verde-oscuro);
+}
+
+.top-fila {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.top-nombre {
+  font-weight: 600;
+}
+
+.top-cantidad {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.top-vehiculos .barra-parte {
+  width: 100%;
+  margin: 0 0 4px;
+}
+
+.top-vehiculos .nota {
+  display: block;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 900px) {
+  .reporte-columnas {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .reporte-resumen {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .reporte-resumen > div:first-child {
+    grid-column: 1 / -1;
+    border-bottom: 1px solid var(--linea);
+  }
+
+  .reporte-resumen > div:nth-child(2) {
+    border-left: none;
+  }
+
+  .periodo-fechas > div {
+    flex: 1 1 140px;
+  }
+
+  .periodo-fechas input {
+    width: 100%;
+  }
+}
+
+@media print {
+  .reporte-columnas {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .barra-relleno {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
+
 /* HU-13: venta */
 .estado-cotizacion-vendida {
   border-color: var(--verde-oscuro);

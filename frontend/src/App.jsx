@@ -12,6 +12,7 @@ import FichaCliente from './pages/FichaCliente.jsx';
 import Prospectos from './pages/Prospectos.jsx';
 import Vehiculos from './pages/Vehiculos.jsx';
 import Cotizaciones from './pages/Cotizaciones.jsx';
+import Reportes from './pages/Reportes.jsx';
 import DetalleCotizacion from './pages/DetalleCotizacion.jsx';
 
 // Pantallas ya programadas. Las demás opciones del menú muestran "Próximamente".
@@ -21,6 +22,7 @@ const PANTALLAS = {
   '/prospectos': Prospectos,
   '/vehiculos': Vehiculos,
   '/cotizaciones': Cotizaciones,
+  '/reportes': Reportes,
 };
 
 export default function App() {
