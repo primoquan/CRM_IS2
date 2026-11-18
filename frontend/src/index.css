@@ -1,0 +1,19 @@
+:root {
+  --verde: #385623;
+  --verde-claro: #e2efd9;
+  --texto: #1f2933;
+  --fondo: #f6f7f4;
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  color: var(--texto);
+  background: var(--fondo);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+
+.contenedor { max-width: 720px; margin: 64px auto; padding: 0 16px; }
+h1 { color: var(--verde); margin-bottom: 4px; }
+.tarjeta { background: #fff; border: 1px solid #d9ded3; border-left: 6px solid var(--verde); border-radius: 8px; padding: 16px 20px; }
+.tarjeta h2 { font-size: 1rem; margin: 0 0 8px; }
+.ok { color: var(--verde); font-weight: 600; }
+.error { color: #b42318; font-weight: 600; }
