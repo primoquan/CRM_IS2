@@ -18,6 +18,15 @@ function normalizarDpiNit(texto) {
   return { valor, valido };
 }
 
+// Ficha del cliente (HU-05)
+export async function obtener(idCliente) {
+  const cliente = UUID_VALIDO.test(idCliente) ? await clienteRepository.buscarPorId(idCliente) : null;
+  if (!cliente) {
+    throw new ErrorDeNegocio(404, 'No encontramos ese cliente.');
+  }
+  return cliente;
+}
+
 export function listar({ buscar } = {}) {
   return clienteRepository.listar({ buscar: String(buscar ?? '').slice(0, 100) });
 }

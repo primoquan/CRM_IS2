@@ -2,12 +2,13 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout.jsx';
 import RutaProtegida from './components/RutaProtegida.jsx';
-import { MENU } from './config/menu.js';
+import { MENU, ROLES } from './config/menu.js';
 import Inicio from './pages/Inicio.jsx';
 import Login from './pages/Login.jsx';
 import Proximamente from './pages/Proximamente.jsx';
 import Usuarios from './pages/Usuarios.jsx';
 import Clientes from './pages/Clientes.jsx';
+import FichaCliente from './pages/FichaCliente.jsx';
 
 // Pantallas ya programadas. Las demás opciones del menú muestran "Próximamente".
 const PANTALLAS = {
@@ -27,6 +28,14 @@ export default function App() {
         }
       >
         <Route index element={<Inicio />} />
+        <Route
+          path="/clientes/:id"
+          element={
+            <RutaProtegida roles={Object.values(ROLES)}>
+              <FichaCliente />
+            </RutaProtegida>
+          }
+        />
         {MENU.filter((opcion) => opcion.historia).map((opcion) => {
           const Pantalla = PANTALLAS[opcion.ruta];
           return (

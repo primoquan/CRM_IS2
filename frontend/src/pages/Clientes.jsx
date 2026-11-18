@@ -1,6 +1,7 @@
 // Pantalla de clientes.
 // HU-03: registrar clientes. HU-04: buscar, ordenar y modificar sus datos.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { ArrowDown, ArrowUp, ArrowUpDown, Search, UserPlus } from 'lucide-react';
 import { clientesApi } from '../api/clientes.js';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -205,7 +206,9 @@ export default function Clientes() {
                 <tr key={c.id}>
                   <td data-etiqueta="Cliente">
                     <span>
-                      <span className="celda-principal">{c.nombre}</span>
+                      <Link to={`/clientes/${c.id}`} className="celda-principal enlace-tabla">
+                        {c.nombre}
+                      </Link>
                       {c.dpi_nit && <span className="celda-secundaria">DPI/NIT {c.dpi_nit}</span>}
                     </span>
                   </td>
