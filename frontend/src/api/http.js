@@ -23,14 +23,20 @@ export function cuandoSePierdaLaSesion(funcion) {
 
 export async function pedir(ruta, { metodo = 'GET', datos } = {}) {
   const token = leerToken();
-  const respuesta = await fetch(`${API_URL}${ruta}`, {
-    method: metodo,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
-    body: datos ? JSON.stringify(datos) : undefined,
-  });
+  let respuesta;
+  try {
+    respuesta = await fetch(`${API_URL}${ruta}`, {
+      method: metodo,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: datos ? JSON.stringify(datos) : undefined,
+    });
+  } catch {
+    // Sin internet o el backend apagado: fetch falla antes de recibir respuesta
+    throw new Error('No se pudo conectar con el servidor. Revisa tu conexión e intenta otra vez.');
+  }
 
   const cuerpo = await respuesta.json().catch(() => ({}));
 

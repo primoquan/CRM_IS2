@@ -25,7 +25,7 @@ export default function App() {
             path={opcion.ruta}
             element={
               <RutaProtegida roles={opcion.roles}>
-                <Proximamente titulo={opcion.texto} historia={opcion.historia} />
+                <Proximamente titulo={opcion.texto} descripcion={opcion.descripcion} historia={opcion.historia} />
               </RutaProtegida>
             }
           />

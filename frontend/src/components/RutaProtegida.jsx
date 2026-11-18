@@ -6,7 +6,7 @@ export default function RutaProtegida({ roles, children }) {
   const { usuario, cargando } = useAuth();
   const ubicacion = useLocation();
 
-  if (cargando) return <p className="cargando">Cargando...</p>;
+  if (cargando) return <p className="cargando" role="status">Cargando…</p>;
   if (!usuario) return <Navigate to="/login" replace state={{ desde: ubicacion.pathname }} />;
   if (roles && !roles.includes(usuario.rol)) {
     return <Navigate to="/" replace state={{ aviso: 'No tienes permiso para esa opción.' }} />;

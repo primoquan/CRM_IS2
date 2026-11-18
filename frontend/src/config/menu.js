@@ -1,5 +1,7 @@
-// Opciones del menú y qué roles las ven (HU-01: "ve el menú de su rol").
-// Cuando se programe cada módulo, se cambia "historia" por la ruta real de su pantalla.
+// Opciones del menú, qué roles las ven (HU-01: "ve el menú de su rol") y para qué sirve cada una.
+// Cuando se programe cada módulo, se reemplaza su pantalla "Próximamente" por la real en App.jsx.
+import { Car, ChartColumn, FileText, Handshake, House, UserCog, Users } from 'lucide-react';
+
 export const ROLES = {
   ADMIN: 'Administrador',
   GERENTE: 'Gerente Comercial',
@@ -9,13 +11,55 @@ export const ROLES = {
 const TODOS = [ROLES.ADMIN, ROLES.GERENTE, ROLES.VENDEDOR];
 
 export const MENU = [
-  { ruta: '/', texto: 'Inicio', roles: TODOS },
-  { ruta: '/usuarios', texto: 'Usuarios', roles: [ROLES.ADMIN], historia: 'HU-02' },
-  { ruta: '/clientes', texto: 'Clientes', roles: TODOS, historia: 'HU-03 a HU-06' },
-  { ruta: '/prospectos', texto: 'Prospectos', roles: [ROLES.GERENTE, ROLES.VENDEDOR], historia: 'HU-07 a HU-09' },
-  { ruta: '/vehiculos', texto: 'Vehículos', roles: TODOS, historia: 'HU-10 y HU-11' },
-  { ruta: '/cotizaciones', texto: 'Cotizaciones', roles: [ROLES.GERENTE, ROLES.VENDEDOR], historia: 'HU-12 y HU-13' },
-  { ruta: '/reportes', texto: 'Reportes', roles: [ROLES.ADMIN, ROLES.GERENTE], historia: 'HU-14 y HU-15' },
+  { ruta: '/', texto: 'Inicio', icono: House, roles: TODOS },
+  {
+    ruta: '/usuarios',
+    texto: 'Usuarios',
+    icono: UserCog,
+    roles: [ROLES.ADMIN],
+    historia: 'HU-02',
+    descripcion: 'Crear usuarios, asignarles un rol y desactivar accesos.',
+  },
+  {
+    ruta: '/clientes',
+    texto: 'Clientes',
+    icono: Users,
+    roles: TODOS,
+    historia: 'HU-03 a HU-06',
+    descripcion: 'Registrar clientes, ver su historial de contacto y clasificarlos.',
+  },
+  {
+    ruta: '/prospectos',
+    texto: 'Prospectos',
+    icono: Handshake,
+    roles: [ROLES.GERENTE, ROLES.VENDEDOR],
+    historia: 'HU-07 a HU-09',
+    descripcion: 'Dar seguimiento a cada interesado, desde Nuevo hasta Ganado o Perdido.',
+  },
+  {
+    ruta: '/vehiculos',
+    texto: 'Vehículos',
+    icono: Car,
+    roles: TODOS,
+    historia: 'HU-10 y HU-11',
+    descripcion: 'Consultar el catálogo y la disponibilidad de cada unidad.',
+  },
+  {
+    ruta: '/cotizaciones',
+    texto: 'Cotizaciones',
+    icono: FileText,
+    roles: [ROLES.GERENTE, ROLES.VENDEDOR],
+    historia: 'HU-12 y HU-13',
+    descripcion: 'Preparar cotizaciones y convertir las aceptadas en venta.',
+  },
+  {
+    ruta: '/reportes',
+    texto: 'Reportes',
+    icono: ChartColumn,
+    roles: [ROLES.ADMIN, ROLES.GERENTE],
+    historia: 'HU-14 y HU-15',
+    descripcion: 'Ventas por período y rendimiento de cada vendedor.',
+  },
 ];
 
 export function menuDelRol(rol) {
