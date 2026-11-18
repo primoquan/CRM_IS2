@@ -73,3 +73,12 @@ export async function actualizarSeguimiento(idProspecto, { etapa, fechaProximoCo
     [etapa, fechaProximoContacto, motivoPerdida, idProspecto],
   );
 }
+
+// HU-12: al cotizar, el prospecto pasa a Cotizado (dentro de la misma transacción)
+export async function marcarCotizado(idProspecto, bd = { query }) {
+  await bd.query(
+    `UPDATE prospecto SET etapa = 'Cotizado'
+      WHERE id_prospecto = $1 AND etapa IN ('Nuevo', 'Contactado')`,
+    [idProspecto],
+  );
+}

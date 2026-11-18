@@ -1372,6 +1372,178 @@ th[aria-sort='descending'] .boton-orden {
   justify-self: start;
 }
 
+/* Cotizaciones (HU-12) */
+.resumen-total {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 16px;
+  padding: 14px 16px;
+  border-radius: var(--radio);
+  background: var(--fondo);
+}
+
+.resumen-total > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.resumen-total dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.resumen-total-final {
+  padding-top: 6px;
+  border-top: 1px solid var(--linea);
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.estado-cotizacion-aceptada {
+  border-color: var(--verde);
+  background: var(--verde-suave);
+  color: var(--verde-oscuro);
+}
+
+.estado-cotizacion-rechazada,
+.estado-cotizacion-vencida {
+  color: var(--texto-suave);
+}
+
+.acciones-cotizacion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.documento-cotizacion {
+  max-width: 800px;
+  padding: clamp(20px, 4vw, 48px);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  background: var(--superficie);
+}
+
+.documento-encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 20px;
+  border-bottom: 3px solid var(--verde);
+}
+
+.documento-empresa {
+  font-stretch: 125%;
+  font-weight: 800;
+  font-size: 1.4rem;
+  color: var(--verde);
+}
+
+.documento-numero {
+  text-align: right;
+}
+
+.documento-numero h1 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+.documento-numero p {
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.documento-fechas,
+.documento-columnas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 16px 32px;
+  margin: 24px 0;
+}
+
+.documento-fechas dt,
+.documento-columnas h2 {
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+
+.documento-fechas dd {
+  margin: 0;
+  font-weight: 500;
+}
+
+.documento-dato-principal {
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.documento-montos {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0 24px;
+  font-variant-numeric: tabular-nums;
+}
+
+.documento-montos th {
+  text-align: left;
+  font-weight: 500;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--linea);
+}
+
+.documento-montos td {
+  text-align: right;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--linea);
+}
+
+.documento-total th,
+.documento-total td {
+  border-bottom: none;
+  padding-top: 14px;
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--verde-oscuro);
+}
+
+.documento-pie {
+  padding-top: 16px;
+  border-top: 1px solid var(--linea);
+}
+
+/* Al imprimir solo sale la cotización */
+@media print {
+  .lateral,
+  .barra-movil,
+  .saltar,
+  .no-imprimir {
+    display: none !important;
+  }
+
+  .app {
+    display: block;
+  }
+
+  body,
+  .contenido {
+    background: #fff;
+    padding: 0;
+  }
+
+  .documento-cotizacion {
+    border: none;
+    max-width: none;
+    padding: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;

@@ -120,8 +120,15 @@ CREATE TABLE cotizacion (
     total              DECIMAL(12, 2) NOT NULL CHECK (total >= 0),
     estado             VARCHAR(20) NOT NULL DEFAULT 'Enviada'
                        CHECK (estado IN ('Enviada', 'Aceptada', 'Rechazada', 'Vencida')),
-    CONSTRAINT descuento_valido CHECK (descuento <= precio_lista)
+    CONSTRAINT descuento_valido CHECK (descuento <= precio_lista),
+    -- HU-12: el total siempre es el precio de lista menos el descuento
+    CONSTRAINT total_correcto CHECK (total = precio_lista - descuento)
 );
+
+-- HU-12: número correlativo de cotización (COT-2026-0001)
+DROP SEQUENCE IF EXISTS cotizacion_correlativo;
+CREATE SEQUENCE cotizacion_correlativo START 1;
+CREATE INDEX idx_cotizacion_prospecto ON cotizacion (id_prospecto);
 
 -- Ventas (HU-13). Una cotización da máximo una venta y un vehículo se vende una sola vez.
 CREATE TABLE venta (
