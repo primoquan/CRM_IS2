@@ -102,6 +102,8 @@ CREATE TABLE prospecto (
     -- HU-08: quién asignó el vendedor y cuándo
     id_usuario_asigno       UUID REFERENCES usuario (id_usuario),
     asignado_en             TIMESTAMPTZ,
+    -- HU-15: cuándo se cerró (Ganado o Perdido), para la conversión del período
+    cerrado_en              TIMESTAMPTZ,
     -- Regla de la HU-09: si el prospecto se pierde, el motivo es obligatorio
     CONSTRAINT motivo_si_perdido CHECK (etapa <> 'Perdido' OR motivo_perdida IS NOT NULL)
 );
@@ -145,6 +147,7 @@ CREATE TABLE venta (
 -- Índices para las búsquedas más comunes
 CREATE INDEX idx_cliente_nombre_minusculas ON cliente (LOWER(nombre));
 CREATE INDEX idx_prospecto_asignado ON prospecto (id_usuario_asignado);
+CREATE INDEX idx_prospecto_cerrado ON prospecto (cerrado_en) WHERE cerrado_en IS NOT NULL;
 CREATE INDEX idx_interaccion_cliente ON interaccion (id_cliente, fecha);
 
 -- Seguridad en Supabase: el backend se conecta directo a PostgreSQL (dueño de las tablas),

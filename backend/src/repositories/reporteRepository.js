@@ -1,4 +1,4 @@
-// HU-14: consultas de los reportes de ventas. Las fechas se comparan en hora de Guatemala.
+// HU-14 (reportes de ventas) y HU-15 (dashboard). Las fechas se comparan en hora de Guatemala.
 import { query } from '../config/db.js';
 
 const DIA_VENTA = `(ve.fecha_venta AT TIME ZONE 'America/Guatemala')::date`;
@@ -65,4 +65,50 @@ export async function ventas(desde, hasta) {
     [desde, hasta],
   );
   return rows;
+}
+
+// ---------- HU-15: dashboard ----------
+
+const ETAPAS = ['Nuevo', 'Contactado', 'Cotizado', 'En negociación', 'Ganado', 'Perdido'];
+
+// Funnel: cuántos prospectos hay hoy en cada etapa (las 6, aunque tengan 0)
+export async function funnel() {
+  const { rows } = await query(
+    `SELECT e.etapa, COUNT(p.id_prospecto)::int AS prospectos
+       FROM UNNEST($1::text[]) WITH ORDINALITY AS e (etapa, orden)
+       LEFT JOIN prospecto p ON p.etapa = e.etapa
+      GROUP BY e.etapa, e.orden
+      ORDER BY e.orden`,
+    [ETAPAS],
+  );
+  return rows;
+}
+
+// Conversión del período: prospectos ganados entre prospectos cerrados (ganados + perdidos)
+export async function conversion(desde, hasta) {
+  const { rows } = await query(
+    `SELECT COUNT(*) FILTER (WHERE etapa = 'Ganado')::int AS ganados,
+            COUNT(*) FILTER (WHERE etapa = 'Perdido')::int AS perdidos
+       FROM prospecto
+      WHERE etapa IN ('Ganado', 'Perdido')
+        AND (cerrado_en AT TIME ZONE 'America/Guatemala')::date BETWEEN $1::date AND $2::date`,
+    [desde, hasta],
+  );
+  return rows[0];
+}
+
+// Cotizaciones abiertas: enviadas que no han vencido y aceptadas que aún no son venta
+export async function cotizacionesAbiertas() {
+  const { rows } = await query(
+    `SELECT COUNT(*) FILTER (WHERE co.estado = 'Enviada')::int AS enviadas,
+            COUNT(*) FILTER (WHERE co.estado = 'Aceptada')::int AS aceptadas,
+            COALESCE(SUM(co.total), 0) AS total
+       FROM cotizacion co
+       LEFT JOIN venta ve ON ve.id_cotizacion = co.id_cotizacion
+      WHERE ve.id_venta IS NULL
+        AND (co.estado = 'Aceptada'
+             OR (co.estado = 'Enviada'
+                 AND co.fecha_emision + co.vigencia_dias >= (NOW() AT TIME ZONE 'America/Guatemala')::date))`,
+  );
+  return rows[0];
 }
