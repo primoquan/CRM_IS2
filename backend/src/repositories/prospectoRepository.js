@@ -5,13 +5,15 @@ const CAMPOS = `
   p.id_prospecto AS id, p.etapa, p.fuente, p.fecha_registro, p.fecha_proximo_contacto, p.motivo_perdida,
   c.id_cliente, c.nombre AS cliente, c.telefono AS cliente_telefono,
   v.id_vehiculo, v.marca || ' ' || v.modelo || ' ' || v.anio AS vehiculo,
-  a.id_usuario AS id_asignado, a.nombre AS asignado`;
+  a.id_usuario AS id_asignado, a.nombre AS asignado,
+  p.asignado_en, q.nombre AS asignado_por`;
 
 const UNIONES = `
   FROM prospecto p
   JOIN cliente c ON c.id_cliente = p.id_cliente
   LEFT JOIN vehiculo v ON v.id_vehiculo = p.id_vehiculo_interes
-  LEFT JOIN usuario a ON a.id_usuario = p.id_usuario_asignado`;
+  LEFT JOIN usuario a ON a.id_usuario = p.id_usuario_asignado
+  LEFT JOIN usuario q ON q.id_usuario = p.id_usuario_asigno`;
 
 // Embudo de prospectos: el Vendedor ve los suyos (idAsignado) y el Gerente ve todos (null)
 export async function listar({ idAsignado = null } = {}) {
@@ -39,4 +41,14 @@ export async function crear({ idCliente, idVehiculo, fuente, fechaProximoContact
     [idCliente, idVehiculo, fuente, fechaProximoContacto, idAsignado, idCreador],
   );
   return rows[0].id;
+}
+
+// HU-08: asignar o cambiar el vendedor, guardando quién lo hizo y cuándo
+export async function asignar(idProspecto, idVendedor, idUsuarioAsigno) {
+  await query(
+    `UPDATE prospecto
+        SET id_usuario_asignado = $1, id_usuario_asigno = $2, asignado_en = NOW()
+      WHERE id_prospecto = $3`,
+    [idVendedor, idUsuarioAsigno, idProspecto],
+  );
 }

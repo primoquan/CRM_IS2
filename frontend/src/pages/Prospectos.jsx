@@ -1,4 +1,5 @@
-// Pantalla de prospectos. HU-07: registrar prospectos. (HU-08 asigna vendedor y HU-09 maneja las etapas.)
+// Pantalla de prospectos. HU-07: registrar prospectos. HU-08: el Gerente asigna o cambia el vendedor.
+// (HU-09 maneja las etapas.)
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Plus } from 'lucide-react';
@@ -8,6 +9,7 @@ import { ROLES } from '../config/menu.js';
 import { formatearDia } from '../utils/formato.js';
 import Dialogo from '../components/Dialogo.jsx';
 import ProspectoFormulario from '../components/ProspectoFormulario.jsx';
+import AsignarVendedor from '../components/AsignarVendedor.jsx';
 
 export default function Prospectos() {
   const { usuario } = useAuth();
@@ -16,19 +18,27 @@ export default function Prospectos() {
   const [estado, setEstado] = useState('cargando'); // cargando | listo | error
   const [aviso, setAviso] = useState('');
   const [registrando, setRegistrando] = useState(false);
+  const [vendedores, setVendedores] = useState([]);
+  const [asignando, setAsignando] = useState(null); // prospecto al que se le asigna vendedor
   const esVendedor = usuario.rol === ROLES.VENDEDOR;
+  const esGerente = usuario.rol === ROLES.GERENTE;
 
   const cargar = useCallback(async () => {
     setEstado('cargando');
     try {
-      const [lista, listaVehiculos] = await Promise.all([prospectosApi.listar(), prospectosApi.vehiculos()]);
+      const [lista, listaVehiculos, listaVendedores] = await Promise.all([
+        prospectosApi.listar(),
+        prospectosApi.vehiculos(),
+        esGerente ? prospectosApi.vendedores() : Promise.resolve([]),
+      ]);
       setProspectos(lista);
       setVehiculos(listaVehiculos);
+      setVendedores(listaVendedores);
       setEstado('listo');
     } catch {
       setEstado('error');
     }
-  }, []);
+  }, [esGerente]);
 
   useEffect(() => {
     cargar();
@@ -39,6 +49,13 @@ export default function Prospectos() {
     setProspectos((lista) => [nuevo, ...lista]);
     setAviso(`Prospecto de ${nuevo.cliente} registrado${nuevo.asignado ? ` y asignado a ${nuevo.asignado}` : ''}.`);
     setRegistrando(false);
+  }
+
+  async function asignar(idVendedor) {
+    const actualizado = await prospectosApi.asignar(asignando.id, idVendedor);
+    setProspectos((lista) => lista.map((p) => (p.id === actualizado.id ? actualizado : p)));
+    setAviso(`Prospecto de ${actualizado.cliente} asignado a ${actualizado.asignado}.`);
+    setAsignando(null);
   }
 
   return (
@@ -112,12 +129,39 @@ export default function Prospectos() {
                   {formatearDia(p.fecha_proximo_contacto)}
                 </td>
                 {!esVendedor && (
-                  <td data-etiqueta="Vendedor">{p.asignado ?? <span className="sin-asignar">Sin asignar</span>}</td>
+                  <td data-etiqueta="Vendedor">
+                    <span className="celda-vendedor">
+                      {p.asignado ?? <span className="sin-asignar">Sin asignar</span>}
+                      {esGerente && (
+                        <button type="button" className="boton-texto" onClick={() => setAsignando(p)}>
+                          {p.asignado ? 'Cambiar' : 'Asignar'}
+                          <span className="solo-lector"> vendedor de {p.cliente}</span>
+                        </button>
+                      )}
+                    </span>
+                  </td>
                 )}
               </tr>
             ))}
           </tbody>
         </table>
+      )}
+
+      {esGerente && (
+        <Dialogo
+          abierto={asignando !== null}
+          titulo={asignando?.asignado ? 'Cambiar vendedor' : 'Asignar vendedor'}
+          alCerrar={() => setAsignando(null)}
+        >
+          {asignando && (
+            <AsignarVendedor
+              prospecto={asignando}
+              vendedores={vendedores}
+              alGuardar={asignar}
+              alCancelar={() => setAsignando(null)}
+            />
+          )}
+        </Dialogo>
       )}
 
       <Dialogo abierto={registrando} titulo="Nuevo prospecto" alCerrar={() => setRegistrando(false)}>

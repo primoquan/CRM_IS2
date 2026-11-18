@@ -1220,6 +1220,33 @@ th[aria-sort='descending'] .boton-orden {
   font-weight: 600;
 }
 
+/* Asignar vendedor (HU-08) */
+.celda-vendedor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.resumen-prospecto {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 20px;
+  padding: 16px;
+  border-radius: var(--radio);
+  background: var(--fondo);
+}
+
+.resumen-prospecto dt {
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+.resumen-prospecto dd {
+  margin: 2px 0 0;
+  font-weight: 500;
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
