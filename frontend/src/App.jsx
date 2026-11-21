@@ -7,10 +7,12 @@ import Inicio from './pages/Inicio.jsx';
 import Login from './pages/Login.jsx';
 import Proximamente from './pages/Proximamente.jsx';
 import Usuarios from './pages/Usuarios.jsx';
+import Clientes from './pages/Clientes.jsx';
 
 // Pantallas ya programadas. Las demás opciones del menú muestran "Próximamente".
 const PANTALLAS = {
   '/usuarios': Usuarios,
+  '/clientes': Clientes,
 };
 
 export default function App() {

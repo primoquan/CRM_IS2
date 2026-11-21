@@ -826,6 +826,49 @@ select[aria-invalid='true'] {
   margin-bottom: 16px;
 }
 
+.campos-dobles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  column-gap: 16px;
+}
+
+.opcional {
+  color: var(--texto-suave);
+  font-weight: 400;
+}
+
+textarea {
+  font: inherit;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  background: var(--superficie);
+  color: var(--texto);
+  resize: vertical;
+}
+
+textarea:focus-visible {
+  outline: none;
+  border-color: var(--verde);
+  box-shadow: var(--sombra-foco);
+}
+
+.celda-principal {
+  display: block;
+}
+
+.celda-secundaria {
+  display: block;
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+.celda-numero {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;

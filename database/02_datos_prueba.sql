@@ -19,9 +19,12 @@ INSERT INTO cliente (nombre, dpi_nit, telefono, correo, direccion, clasificacion
     ('María Pérez',      '1000000000303', '5000-0003', 'maria.perez@correo.test',   'Villa Nueva, Guatemala',       'Potencial'),
     ('José Ramírez',     '1000000000404', '5000-0004', 'jose.ramirez@correo.test',  'Zona 1, Ciudad de Guatemala',  'Frecuente'),
     ('Lucía Hernández',  '1000000000505', '5000-0005', 'lucia.h@correo.test',       'Antigua Guatemala',            'Potencial'),
-    ('Pedro García',     'CF-0000006',    '5000-0006', 'pedro.garcia@correo.test',  'Escuintla',                    'Inactivo'),
+    ('Pedro García',     NULL,            '5000-0006', 'pedro.garcia@correo.test',  'Escuintla',                    'Inactivo'),
     ('Sofía Castillo',   '1000000000707', '5000-0007', 'sofia.c@correo.test',       'Zona 15, Ciudad de Guatemala', 'Activo'),
     ('Transportes Demo', '1234567-8',     '2200-0008', 'ventas@transportes.test',   'Zona 12, Ciudad de Guatemala', 'Potencial');
+
+-- Los clientes de prueba quedan como registrados por el vendedor de prueba (HU-03)
+UPDATE cliente SET id_usuario_creador = (SELECT id_usuario FROM usuario WHERE correo = 'vendedor@autoventas.test');
 
 INSERT INTO vehiculo (marca, modelo, anio, condicion, color, precio, kilometraje, transmision, combustible, estado) VALUES
     ('Toyota',     'Corolla',  2025, 'Nuevo', 'Blanco', 215000.00,      0, 'Automática', 'Gasolina', 'Disponible'),

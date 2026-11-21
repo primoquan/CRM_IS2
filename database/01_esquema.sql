@@ -21,28 +21,33 @@ CREATE TABLE usuario (
     clave_hash  VARCHAR(100) NOT NULL,
     id_rol      INT NOT NULL REFERENCES rol (id_rol),
     activo      BOOLEAN NOT NULL DEFAULT TRUE,
-    creado_en   TIMESTAMP NOT NULL DEFAULT NOW()
+    creado_en   TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 -- Clientes (HU-03, HU-04, HU-06)
+-- HU-03: nombre, teléfono y correo obligatorios; DPI/NIT y dirección opcionales;
+-- se guarda quién lo registró. Consumidor final (CF) se guarda sin DPI/NIT.
 CREATE TABLE cliente (
-    id_cliente     UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    nombre         VARCHAR(120) NOT NULL,
-    dpi_nit        VARCHAR(20) NOT NULL UNIQUE,
-    telefono       VARCHAR(20),
-    correo         VARCHAR(120),
-    direccion      TEXT,
-    clasificacion  VARCHAR(20) NOT NULL DEFAULT 'Potencial'
-                   CHECK (clasificacion IN ('Potencial', 'Activo', 'Frecuente', 'Inactivo')),
-    creado_en      TIMESTAMP NOT NULL DEFAULT NOW()
+    id_cliente          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    nombre              VARCHAR(120) NOT NULL,
+    dpi_nit             VARCHAR(20) UNIQUE,
+    telefono            VARCHAR(20) NOT NULL,
+    correo              VARCHAR(120) NOT NULL,
+    direccion           TEXT,
+    clasificacion       VARCHAR(20) NOT NULL DEFAULT 'Potencial'
+                        CHECK (clasificacion IN ('Potencial', 'Activo', 'Frecuente', 'Inactivo')),
+    id_usuario_creador  UUID REFERENCES usuario (id_usuario),
+    creado_en           TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE UNIQUE INDEX uq_cliente_correo ON cliente (LOWER(correo));
 
 -- Historial de interacciones con el cliente (HU-05). No se editan ni se borran.
 CREATE TABLE interaccion (
     id_interaccion  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     id_cliente      UUID NOT NULL REFERENCES cliente (id_cliente),
     id_usuario      UUID NOT NULL REFERENCES usuario (id_usuario),
-    fecha           TIMESTAMP NOT NULL DEFAULT NOW(),
+    fecha           TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     tipo            VARCHAR(20) NOT NULL
                     CHECK (tipo IN ('Llamada', 'Visita', 'Correo', 'WhatsApp')),
     descripcion     TEXT NOT NULL
@@ -73,7 +78,7 @@ CREATE TABLE prospecto (
     fuente                  VARCHAR(30) NOT NULL,
     etapa                   VARCHAR(20) NOT NULL DEFAULT 'Nuevo'
                             CHECK (etapa IN ('Nuevo', 'Contactado', 'Cotizado', 'En negociación', 'Ganado', 'Perdido')),
-    fecha_registro          TIMESTAMP NOT NULL DEFAULT NOW(),
+    fecha_registro          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     fecha_proximo_contacto  DATE,
     motivo_perdida          TEXT,
     -- Regla de la HU-09: si el prospecto se pierde, el motivo es obligatorio
@@ -104,7 +109,7 @@ CREATE TABLE venta (
     id_cliente     UUID NOT NULL REFERENCES cliente (id_cliente),
     id_usuario     UUID NOT NULL REFERENCES usuario (id_usuario),
     id_vehiculo    UUID NOT NULL UNIQUE REFERENCES vehiculo (id_vehiculo),
-    fecha_venta    TIMESTAMP NOT NULL DEFAULT NOW(),
+    fecha_venta    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     monto_final    DECIMAL(12, 2) NOT NULL CHECK (monto_final >= 0),
     forma_pago     VARCHAR(20) NOT NULL CHECK (forma_pago IN ('Contado', 'Financiado'))
 );
