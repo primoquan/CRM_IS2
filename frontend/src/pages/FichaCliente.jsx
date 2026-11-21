@@ -1,10 +1,10 @@
-// Ficha del cliente con su historial de interacciones (HU-05).
+// Ficha del cliente con su historial de interacciones (HU-05) y su clasificación (HU-06).
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, CircleAlert, Mail, MessageCircle, Phone, Store } from 'lucide-react';
 import { clientesApi } from '../api/clientes.js';
 import { useAuth } from '../context/AuthContext.jsx';
-import { ROLES } from '../config/menu.js';
+import { CLASIFICACIONES, ROLES } from '../config/menu.js';
 import { formatearFecha, formatearFechaHora } from '../utils/formato.js';
 
 // Según el diseño de APIs (Entregable 7), registran interacciones el Vendedor y el Gerente Comercial
@@ -17,6 +17,49 @@ const TIPOS = [
   { valor: 'WhatsApp', icono: MessageCircle },
 ];
 const ICONO_POR_TIPO = Object.fromEntries(TIPOS.map((t) => [t.valor, t.icono]));
+
+// HU-06: el Gerente Comercial cambia la clasificación con un clic
+function SelectorClasificacion({ cliente, alCambiar }) {
+  const [guardando, setGuardando] = useState(false);
+  const [error, setError] = useState('');
+
+  async function cambiar(nueva) {
+    if (guardando || nueva === cliente.clasificacion) return;
+    setGuardando(true);
+    setError('');
+    try {
+      alCambiar(await clientesApi.cambiarClasificacion(cliente.id, nueva));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setGuardando(false);
+    }
+  }
+
+  return (
+    <div className="bloque-clasificacion">
+      <fieldset className="selector-tipo" aria-busy={guardando}>
+        <legend>Clasificación del cliente</legend>
+        {CLASIFICACIONES.map((valor) => (
+          <label key={valor} className={cliente.clasificacion === valor ? 'seleccionado' : undefined}>
+            <input
+              type="radio"
+              name="clasificacion"
+              value={valor}
+              checked={cliente.clasificacion === valor}
+              onChange={() => cambiar(valor)}
+            />
+            {valor}
+          </label>
+        ))}
+      </fieldset>
+      <p className="mensaje-error" role="alert" hidden={!error}>
+        <CircleAlert aria-hidden="true" size={18} />
+        {error}
+      </p>
+    </div>
+  );
+}
 
 function NuevaInteraccion({ idCliente, alRegistrar }) {
   const [tipo, setTipo] = useState('Llamada');
@@ -93,7 +136,9 @@ export default function FichaCliente() {
   const [interacciones, setInteracciones] = useState([]);
   const [estado, setEstado] = useState('cargando'); // cargando | listo | no-existe | error
   const [aviso, setAviso] = useState('');
+  const [avisoHistorial, setAvisoHistorial] = useState('');
   const puedeRegistrar = PUEDEN_REGISTRAR.includes(usuario.rol);
+  const puedeClasificar = usuario.rol === ROLES.GERENTE;
 
   const cargar = useCallback(async () => {
     setEstado('cargando');
@@ -114,7 +159,7 @@ export default function FichaCliente() {
   function agregar(nueva) {
     // La nueva va primero: el historial se muestra de la más reciente a la más antigua
     setInteracciones((lista) => [nueva, ...lista]);
-    setAviso(`${nueva.tipo} agregada al historial.`);
+    setAvisoHistorial(`${nueva.tipo} agregada al historial.`);
   }
 
   return (
@@ -148,6 +193,20 @@ export default function FichaCliente() {
             <span className="clasificacion">{cliente.clasificacion}</span>
           </div>
 
+          {puedeClasificar && (
+            <SelectorClasificacion
+              cliente={cliente}
+              alCambiar={(actualizado) => {
+                setCliente(actualizado);
+                setAviso(`Clasificación cambiada a ${actualizado.clasificacion}.`);
+              }}
+            />
+          )}
+
+          <p className="aviso-exito" role="status" hidden={!aviso}>
+            {aviso}
+          </p>
+
           <dl className="datos-cliente">
             <div>
               <dt>Teléfono</dt>
@@ -178,8 +237,8 @@ export default function FichaCliente() {
 
           {puedeRegistrar && <NuevaInteraccion idCliente={id} alRegistrar={agregar} />}
 
-          <p className="aviso-exito" role="status" hidden={!aviso}>
-            {aviso}
+          <p className="aviso-exito" role="status" hidden={!avisoHistorial}>
+            {avisoHistorial}
           </p>
 
           {interacciones.length === 0 ? (

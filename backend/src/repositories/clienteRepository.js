@@ -13,21 +13,23 @@ const UNIONES_CLIENTE = `
 
 // HU-04: busca por nombre (sin importar tildes), teléfono, correo o DPI/NIT. Sin texto, devuelve todos.
 // El teléfono se compara solo con sus dígitos, así "5555 1234" encuentra "5555-1234".
-export async function listar({ buscar = '' } = {}) {
+// HU-06: también se puede filtrar por clasificación
+export async function listar({ buscar = '', clasificacion = null } = {}) {
   // % y _ son comodines en ILIKE: se escapan para buscarlos como texto normal
   const texto = buscar.trim().replace(/[\\%_]/g, '\\$&');
   const digitos = buscar.replace(/\D/g, '');
   const { rows } = await query(
     `SELECT ${CAMPOS_CLIENTE}
      ${UNIONES_CLIENTE}
-      WHERE $1 = ''
-         OR unaccent(c.nombre) ILIKE '%' || unaccent($1) || '%'
-         OR c.correo ILIKE '%' || $1 || '%'
-         OR c.dpi_nit ILIKE '%' || $1 || '%'
-         OR ($2 <> '' AND REPLACE(c.telefono, '-', '') LIKE '%' || $2 || '%')
+      WHERE ($1 = ''
+             OR unaccent(c.nombre) ILIKE '%' || unaccent($1) || '%'
+             OR c.correo ILIKE '%' || $1 || '%'
+             OR c.dpi_nit ILIKE '%' || $1 || '%'
+             OR ($2 <> '' AND REPLACE(c.telefono, '-', '') LIKE '%' || $2 || '%'))
+        AND ($3::varchar IS NULL OR c.clasificacion = $3)
       ORDER BY c.creado_en DESC, c.nombre
       LIMIT 200`,
-    [texto, digitos],
+    [texto, digitos, clasificacion],
   );
   return rows;
 }
@@ -74,5 +76,15 @@ export async function actualizar(idCliente, { nombre, dpiNit, telefono, correo, 
             actualizado_en = NOW(), id_usuario_modifico = $6
       WHERE id_cliente = $7`,
     [nombre, dpiNit, telefono, correo, direccion, idUsuarioModifico, idCliente],
+  );
+}
+
+// HU-06: el Gerente Comercial cambia la clasificación (queda como modificación del cliente)
+export async function actualizarClasificacion(idCliente, clasificacion, idUsuarioModifico) {
+  await query(
+    `UPDATE cliente
+        SET clasificacion = $1, actualizado_en = NOW(), id_usuario_modifico = $2
+      WHERE id_cliente = $3`,
+    [clasificacion, idUsuarioModifico, idCliente],
   );
 }

@@ -27,8 +27,24 @@ export async function obtener(idCliente) {
   return cliente;
 }
 
-export function listar({ buscar } = {}) {
-  return clienteRepository.listar({ buscar: String(buscar ?? '').slice(0, 100) });
+export const CLASIFICACIONES = ['Potencial', 'Activo', 'Frecuente', 'Inactivo'];
+
+export function listar({ buscar, clasificacion } = {}) {
+  return clienteRepository.listar({
+    buscar: String(buscar ?? '').slice(0, 100),
+    // Un filtro que no existe se ignora (muestra todas)
+    clasificacion: CLASIFICACIONES.includes(clasificacion) ? clasificacion : null,
+  });
+}
+
+// HU-06: cambiar la clasificación del cliente
+export async function cambiarClasificacion(idCliente, clasificacion, idUsuario) {
+  await obtener(idCliente);
+  if (!CLASIFICACIONES.includes(clasificacion)) {
+    throw new ErrorDeNegocio(400, 'Elige una clasificación: Potencial, Activo, Frecuente o Inactivo.');
+  }
+  await clienteRepository.actualizarClasificacion(idCliente, clasificacion, idUsuario);
+  return clienteRepository.buscarPorId(idCliente);
 }
 
 // Revisa y limpia los datos del formulario (se usa al registrar y al editar)
