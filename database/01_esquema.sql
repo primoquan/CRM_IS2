@@ -57,6 +57,17 @@ CREATE TABLE interaccion (
     descripcion     TEXT NOT NULL
 );
 
+-- HU-05: las interacciones no se modifican ni se borran (la base de datos lo impide)
+CREATE OR REPLACE FUNCTION impedir_cambios_interaccion() RETURNS trigger AS $$
+BEGIN
+    RAISE EXCEPTION 'Las interacciones no se pueden modificar ni borrar; registra una nueva.';
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER interaccion_inmutable
+    BEFORE UPDATE OR DELETE ON interaccion
+    FOR EACH ROW EXECUTE FUNCTION impedir_cambios_interaccion();
+
 -- Catálogo de vehículos (HU-10, HU-11)
 CREATE TABLE vehiculo (
     id_vehiculo  UUID PRIMARY KEY DEFAULT gen_random_uuid(),

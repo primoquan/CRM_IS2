@@ -1,5 +1,6 @@
 // Recibe las peticiones del módulo de clientes.
 import * as clienteService from '../services/clienteService.js';
+import * as interaccionService from '../services/interaccionService.js';
 
 // GET /api/clientes?buscar=texto  (HU-04: buscar por nombre, teléfono, correo o DPI/NIT)
 export async function listar(req, res) {
@@ -31,4 +32,20 @@ export async function actualizar(req, res) {
     }
     throw error;
   }
+}
+
+// GET /api/clientes/:id  (ficha del cliente)
+export async function obtener(req, res) {
+  res.json({ cliente: await clienteService.obtener(req.params.id) });
+}
+
+// GET /api/clientes/:id/interacciones  (HU-05: historial, de la más reciente a la más antigua)
+export async function listarInteracciones(req, res) {
+  res.json({ interacciones: await interaccionService.listar(req.params.id) });
+}
+
+// POST /api/clientes/:id/interacciones  { tipo, descripcion }  (HU-05)
+export async function registrarInteraccion(req, res) {
+  const interaccion = await interaccionService.registrar(req.params.id, req.body ?? {}, req.usuario.id);
+  res.status(201).json({ interaccion });
 }

@@ -49,3 +49,15 @@ FROM (VALUES
 JOIN cliente c ON c.dpi_nit = p.dpi_nit
 JOIN vehiculo v ON v.marca = p.marca AND v.modelo = p.modelo
 JOIN usuario u ON u.correo = 'vendedor@autoventas.test';
+
+-- Interacciones de prueba (HU-05): historial de Ana López y María Pérez
+INSERT INTO interaccion (id_cliente, id_usuario, fecha, tipo, descripcion)
+SELECT c.id_cliente, u.id_usuario, NOW() - i.hace, i.tipo, i.descripcion
+FROM (VALUES
+        ('1000000000101', INTERVAL '6 days', 'Visita',   'Visitó la sala de ventas y preguntó por el Toyota Corolla 2025.'),
+        ('1000000000101', INTERVAL '3 days', 'Llamada',  'Se le explicaron las opciones de financiamiento. Quiere comparar con un usado.'),
+        ('1000000000101', INTERVAL '1 day',  'WhatsApp', 'Pidió fotos del interior del Corolla. Se enviaron.'),
+        ('1000000000303', INTERVAL '2 days', 'Correo',   'Se envió la ficha técnica del Honda Civic 2022.')
+     ) AS i (dpi_nit, hace, tipo, descripcion)
+JOIN cliente c ON c.dpi_nit = i.dpi_nit
+JOIN usuario u ON u.correo = 'vendedor@autoventas.test';
