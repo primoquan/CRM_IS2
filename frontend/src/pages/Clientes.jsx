@@ -1,6 +1,7 @@
-// Pantalla de clientes. HU-03: registrar clientes. (HU-04 agrega búsqueda y edición.)
-import { useCallback, useEffect, useState } from 'react';
-import { UserPlus } from 'lucide-react';
+// Pantalla de clientes.
+// HU-03: registrar clientes. HU-04: buscar, ordenar y modificar sus datos.
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowDown, ArrowUp, ArrowUpDown, Search, UserPlus } from 'lucide-react';
 import { clientesApi } from '../api/clientes.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { ROLES } from '../config/menu.js';
@@ -8,36 +9,86 @@ import { formatearFecha } from '../utils/formato.js';
 import Dialogo from '../components/Dialogo.jsx';
 import ClienteFormulario from '../components/ClienteFormulario.jsx';
 
-// Según el diseño de APIs (Entregable 7), registran clientes el Vendedor y el Administrador
+// Permisos según el diseño de APIs (Entregable 7)
 const PUEDEN_REGISTRAR = [ROLES.VENDEDOR, ROLES.ADMIN];
+const PUEDEN_MODIFICAR = [ROLES.VENDEDOR, ROLES.GERENTE];
+
+// Columnas que se pueden ordenar (HU-04)
+const ORDENES = {
+  nombre: (a, b) => a.nombre.localeCompare(b.nombre, 'es'),
+  clasificacion: (a, b) => a.clasificacion.localeCompare(b.clasificacion, 'es'),
+  creado_en: (a, b) => new Date(a.creado_en) - new Date(b.creado_en),
+};
+
+function BotonOrden({ campo, orden, setOrden, children }) {
+  const activo = orden.campo === campo;
+  const Icono = !activo ? ArrowUpDown : orden.asc ? ArrowUp : ArrowDown;
+  return (
+    <button
+      type="button"
+      className="boton-orden"
+      onClick={() => setOrden({ campo, asc: activo ? !orden.asc : true })}
+    >
+      {children}
+      <Icono aria-hidden="true" size={16} />
+    </button>
+  );
+}
 
 export default function Clientes() {
   const { usuario } = useAuth();
   const [clientes, setClientes] = useState([]);
   const [estado, setEstado] = useState('cargando'); // cargando | listo | error
+  const [buscando, setBuscando] = useState(false);
+  const [texto, setTexto] = useState('');
+  const [orden, setOrden] = useState({ campo: 'creado_en', asc: false });
   const [aviso, setAviso] = useState('');
-  const [registrando, setRegistrando] = useState(false);
+  const [editando, setEditando] = useState(null); // null = cerrado, 'nuevo' o el cliente a modificar
+  const ultimaBusqueda = useRef(0);
   const puedeRegistrar = PUEDEN_REGISTRAR.includes(usuario.rol);
+  const puedeModificar = PUEDEN_MODIFICAR.includes(usuario.rol);
 
-  const cargar = useCallback(async () => {
-    setEstado('cargando');
+  const cargar = useCallback(async (buscar) => {
+    // Si el usuario sigue escribiendo, solo cuenta la respuesta de la última búsqueda
+    const numero = ++ultimaBusqueda.current;
+    setBuscando(true);
     try {
-      setClientes(await clientesApi.listar());
+      const lista = await clientesApi.listar(buscar);
+      if (numero !== ultimaBusqueda.current) return;
+      setClientes(lista);
       setEstado('listo');
     } catch {
-      setEstado('error');
+      if (numero === ultimaBusqueda.current) setEstado('error');
+    } finally {
+      if (numero === ultimaBusqueda.current) setBuscando(false);
     }
   }, []);
 
+  // Busca 300 ms después de que el usuario deja de escribir (debounce)
   useEffect(() => {
-    cargar();
-  }, [cargar]);
+    const espera = setTimeout(() => cargar(texto.trim()), texto ? 300 : 0);
+    return () => clearTimeout(espera);
+  }, [texto, cargar]);
 
-  async function registrar(datos) {
-    const nuevo = await clientesApi.registrar(datos);
-    setClientes((lista) => [nuevo, ...lista]);
-    setAviso(`Cliente ${nuevo.nombre} registrado.`);
-    setRegistrando(false);
+  const ordenados = useMemo(() => {
+    const comparar = ORDENES[orden.campo];
+    const lista = [...clientes].sort(comparar);
+    return orden.asc ? lista : lista.reverse();
+  }, [clientes, orden]);
+
+  const ariaSort = (campo) => (orden.campo === campo ? (orden.asc ? 'ascending' : 'descending') : 'none');
+
+  async function guardar(datos) {
+    if (editando === 'nuevo') {
+      const nuevo = await clientesApi.registrar(datos);
+      setClientes((lista) => [nuevo, ...lista]);
+      setAviso(`Cliente ${nuevo.nombre} registrado.`);
+    } else {
+      const actualizado = await clientesApi.actualizar(editando.id, datos);
+      setClientes((lista) => lista.map((c) => (c.id === actualizado.id ? actualizado : c)));
+      setAviso(`Cambios de ${actualizado.nombre} guardados.`);
+    }
+    setEditando(null);
   }
 
   return (
@@ -48,15 +99,36 @@ export default function Clientes() {
           <p className="nota">Los datos de contacto de cada cliente, en un solo lugar y no en hojas de cálculo.</p>
         </div>
         {puedeRegistrar && (
-          <button type="button" className="boton-principal" onClick={() => setRegistrando(true)} disabled={estado !== 'listo'}>
+          <button type="button" className="boton-principal" onClick={() => setEditando('nuevo')} disabled={estado === 'error'}>
             <UserPlus aria-hidden="true" size={18} />
             Nuevo cliente
           </button>
         )}
       </div>
 
+      <div className="barra-busqueda">
+        <label htmlFor="buscar-cliente" className="solo-lector">
+          Buscar cliente
+        </label>
+        <Search aria-hidden="true" size={18} className="icono-busqueda" />
+        <input
+          id="buscar-cliente"
+          type="search"
+          autoComplete="off"
+          spellCheck={false}
+          placeholder="Nombre, teléfono, correo o DPI/NIT"
+          value={texto}
+          onChange={(e) => setTexto(e.target.value)}
+        />
+      </div>
+
       <p className="aviso-exito" role="status" hidden={!aviso}>
         {aviso}
+      </p>
+
+      <p className="conteo" aria-live="polite">
+        {estado === 'listo' &&
+          (buscando ? 'Buscando…' : `${clientes.length} ${clientes.length === 1 ? 'cliente' : 'clientes'}${texto.trim() ? ` para "${texto.trim()}"` : ''}`)}
       </p>
 
       {estado === 'cargando' && <p className="cargando" role="status">Cargando clientes…</p>}
@@ -64,7 +136,7 @@ export default function Clientes() {
       {estado === 'error' && (
         <div className="vacio">
           <p>No pudimos cargar los clientes. Revisa que el backend esté corriendo.</p>
-          <button type="button" className="boton-secundario" onClick={cargar}>
+          <button type="button" className="boton-secundario" onClick={() => cargar(texto.trim())}>
             Intentar otra vez
           </button>
         </div>
@@ -72,53 +144,112 @@ export default function Clientes() {
 
       {estado === 'listo' && clientes.length === 0 && (
         <div className="vacio">
-          <p>Todavía no hay clientes. {puedeRegistrar ? 'Registra el primero con "Nuevo cliente".' : ''}</p>
+          <p>
+            {texto.trim()
+              ? 'No hay clientes que coincidan con la búsqueda. Revisa lo que escribiste o prueba con el teléfono.'
+              : `Todavía no hay clientes. ${puedeRegistrar ? 'Registra el primero con "Nuevo cliente".' : ''}`}
+          </p>
         </div>
       )}
 
       {estado === 'listo' && clientes.length > 0 && (
-        <table className="tabla">
-          <caption className="solo-lector">Clientes registrados</caption>
-          <thead>
-            <tr>
-              <th scope="col">Cliente</th>
-              <th scope="col">Teléfono</th>
-              <th scope="col">Correo</th>
-              <th scope="col">Clasificación</th>
-              <th scope="col">Registrado</th>
-            </tr>
-          </thead>
-          <tbody>
-            {clientes.map((c) => (
-              <tr key={c.id}>
-                <td data-etiqueta="Cliente">
-                  <span>
-                    <span className="celda-principal">{c.nombre}</span>
-                    {c.dpi_nit && <span className="celda-secundaria">DPI/NIT {c.dpi_nit}</span>}
-                  </span>
-                </td>
-                <td data-etiqueta="Teléfono" className="celda-numero">
-                  {c.telefono}
-                </td>
-                <td data-etiqueta="Correo" className="celda-correo">
-                  {c.correo}
-                </td>
-                <td data-etiqueta="Clasificación">{c.clasificacion}</td>
-                <td data-etiqueta="Registrado">
-                  <span>
-                    <span className="celda-principal">{formatearFecha(c.creado_en)}</span>
-                    {c.registrado_por && <span className="celda-secundaria">por {c.registrado_por}</span>}
-                  </span>
-                </td>
+        <>
+          <div className="orden-movil">
+            <label htmlFor="orden-clientes">Ordenar por</label>
+            <select
+              id="orden-clientes"
+              value={`${orden.campo}:${orden.asc ? 'asc' : 'desc'}`}
+              onChange={(e) => {
+                const [campo, sentido] = e.target.value.split(':');
+                setOrden({ campo, asc: sentido === 'asc' });
+              }}
+            >
+              <option value="creado_en:desc">Más recientes primero</option>
+              <option value="creado_en:asc">Más antiguos primero</option>
+              <option value="nombre:asc">Nombre (A a Z)</option>
+              <option value="nombre:desc">Nombre (Z a A)</option>
+              <option value="clasificacion:asc">Clasificación</option>
+            </select>
+          </div>
+
+          <table className="tabla">
+            <caption className="solo-lector">Clientes registrados. Los encabezados con botón ordenan la lista.</caption>
+            <thead>
+              <tr>
+                <th scope="col" aria-sort={ariaSort('nombre')}>
+                  <BotonOrden campo="nombre" orden={orden} setOrden={setOrden}>
+                    Cliente
+                  </BotonOrden>
+                </th>
+                <th scope="col">Teléfono</th>
+                <th scope="col">Correo</th>
+                <th scope="col" aria-sort={ariaSort('clasificacion')}>
+                  <BotonOrden campo="clasificacion" orden={orden} setOrden={setOrden}>
+                    Clasificación
+                  </BotonOrden>
+                </th>
+                <th scope="col" aria-sort={ariaSort('creado_en')}>
+                  <BotonOrden campo="creado_en" orden={orden} setOrden={setOrden}>
+                    Registrado
+                  </BotonOrden>
+                </th>
+                {puedeModificar && (
+                  <th scope="col">
+                    <span className="solo-lector">Acciones</span>
+                  </th>
+                )}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {ordenados.map((c) => (
+                <tr key={c.id}>
+                  <td data-etiqueta="Cliente">
+                    <span>
+                      <span className="celda-principal">{c.nombre}</span>
+                      {c.dpi_nit && <span className="celda-secundaria">DPI/NIT {c.dpi_nit}</span>}
+                    </span>
+                  </td>
+                  <td data-etiqueta="Teléfono" className="celda-numero">
+                    {c.telefono}
+                  </td>
+                  <td data-etiqueta="Correo" className="celda-correo">
+                    {c.correo}
+                  </td>
+                  <td data-etiqueta="Clasificación">{c.clasificacion}</td>
+                  <td data-etiqueta="Registrado">
+                    <span>
+                      <span className="celda-principal">{formatearFecha(c.creado_en)}</span>
+                      {c.registrado_por && <span className="celda-secundaria">por {c.registrado_por}</span>}
+                      {c.actualizado_en && (
+                        <span className="celda-secundaria">modificado {formatearFecha(c.actualizado_en)}</span>
+                      )}
+                    </span>
+                  </td>
+                  {puedeModificar && (
+                    <td className="celda-acciones">
+                      <button type="button" className="boton-texto" onClick={() => setEditando(c)}>
+                        Editar<span className="solo-lector"> a {c.nombre}</span>
+                      </button>
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
       )}
 
-      {puedeRegistrar && (
-        <Dialogo abierto={registrando} titulo="Nuevo cliente" alCerrar={() => setRegistrando(false)}>
-          <ClienteFormulario alGuardar={registrar} alCancelar={() => setRegistrando(false)} />
+      {(puedeRegistrar || puedeModificar) && (
+        <Dialogo
+          abierto={editando !== null}
+          titulo={editando === 'nuevo' ? 'Nuevo cliente' : 'Editar cliente'}
+          alCerrar={() => setEditando(null)}
+        >
+          <ClienteFormulario
+            cliente={editando === 'nuevo' ? null : editando}
+            alGuardar={guardar}
+            alCancelar={() => setEditando(null)}
+          />
         </Dialogo>
       )}
     </section>
