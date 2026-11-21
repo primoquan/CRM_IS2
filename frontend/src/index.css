@@ -1247,6 +1247,74 @@ th[aria-sort='descending'] .boton-orden {
   font-weight: 500;
 }
 
+/* Etapas y seguimiento (HU-09) */
+.aviso-contactar {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border: 1px solid #e9c46a;
+  border-left: 4px solid var(--ambar);
+  border-radius: 0 var(--radio) var(--radio) 0;
+  background: #fdf6e3;
+  color: #5c4500;
+}
+
+.aviso-contactar svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.etapa-ganado {
+  border-color: var(--verde);
+  background: var(--verde-suave);
+  color: var(--verde-oscuro);
+}
+
+.etapa-perdido {
+  color: var(--texto-suave);
+  text-decoration: line-through;
+  text-decoration-color: rgba(0, 0, 0, 0.35);
+}
+
+.motivo {
+  max-width: 22ch;
+  white-space: normal;
+}
+
+.celda-contacto {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.marca-contacto {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.marca-contacto.vencido {
+  background: var(--error-suave);
+  color: var(--error);
+}
+
+.marca-contacto.hoy {
+  background: #fdf0c8;
+  color: #6b4f00;
+}
+
+.resumen-seguimiento {
+  margin-bottom: 16px;
+}
+
+.ayuda-etapa {
+  margin: -8px 0 16px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;

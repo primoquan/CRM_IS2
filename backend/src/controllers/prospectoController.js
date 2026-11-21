@@ -34,3 +34,9 @@ export async function asignar(req, res) {
   const prospecto = await prospectoService.asignarVendedor(req.params.id, req.body?.idVendedor, req.usuario);
   res.json({ prospecto });
 }
+
+// PATCH /api/prospectos/:id/etapa  { etapa, fechaProximoContacto?, motivoPerdida? }  (HU-09)
+export async function actualizarEtapa(req, res) {
+  const prospecto = await prospectoService.actualizarSeguimiento(req.params.id, req.body ?? {}, req.usuario);
+  res.json({ prospecto });
+}

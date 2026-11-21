@@ -1,8 +1,8 @@
 // Pantalla de prospectos. HU-07: registrar prospectos. HU-08: el Gerente asigna o cambia el vendedor.
-// (HU-09 maneja las etapas.)
+// HU-09: cambiar la etapa y ver primero a quién hay que contactar hoy.
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus } from 'lucide-react';
+import { CalendarClock, Plus } from 'lucide-react';
 import { prospectosApi } from '../api/prospectos.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { ROLES } from '../config/menu.js';
@@ -10,6 +10,7 @@ import { formatearDia } from '../utils/formato.js';
 import Dialogo from '../components/Dialogo.jsx';
 import ProspectoFormulario from '../components/ProspectoFormulario.jsx';
 import AsignarVendedor from '../components/AsignarVendedor.jsx';
+import SeguimientoProspecto from '../components/SeguimientoProspecto.jsx';
 
 export default function Prospectos() {
   const { usuario } = useAuth();
@@ -20,6 +21,7 @@ export default function Prospectos() {
   const [registrando, setRegistrando] = useState(false);
   const [vendedores, setVendedores] = useState([]);
   const [asignando, setAsignando] = useState(null); // prospecto al que se le asigna vendedor
+  const [siguiendo, setSiguiendo] = useState(null); // prospecto al que se le cambia la etapa (HU-09)
   const esVendedor = usuario.rol === ROLES.VENDEDOR;
   const esGerente = usuario.rol === ROLES.GERENTE;
 
@@ -51,6 +53,18 @@ export default function Prospectos() {
     setRegistrando(false);
   }
 
+  // HU-09: después de cambiar la etapa se vuelve a pedir la lista para respetar el orden
+  // (vencidos y de hoy primero, cerrados al final)
+  async function guardarSeguimiento(datos) {
+    const actualizado = await prospectosApi.actualizarEtapa(siguiendo.id, datos);
+    setProspectos(await prospectosApi.listar());
+    setAviso(`Prospecto de ${actualizado.cliente} en etapa ${actualizado.etapa}.`);
+    setSiguiendo(null);
+  }
+
+  const vencidos = prospectos.filter((p) => p.estado_contacto === 'vencido').length;
+  const deHoy = prospectos.filter((p) => p.estado_contacto === 'hoy').length;
+
   async function asignar(idVendedor) {
     const actualizado = await prospectosApi.asignar(asignando.id, idVendedor);
     setProspectos((lista) => lista.map((p) => (p.id === actualizado.id ? actualizado : p)));
@@ -78,6 +92,17 @@ export default function Prospectos() {
       <p className="aviso-exito" role="status" hidden={!aviso}>
         {aviso}
       </p>
+
+      {estado === 'listo' && (vencidos > 0 || deHoy > 0) && (
+        <p className="aviso-contactar">
+          <CalendarClock aria-hidden="true" size={20} />
+          <span>
+            {esVendedor ? 'Tienes' : 'Hay'} <strong>{vencidos + deHoy}</strong>{' '}
+            {vencidos + deHoy === 1 ? 'prospecto para contactar' : 'prospectos para contactar'}
+            {vencidos > 0 && ` (${vencidos} con la fecha vencida)`}. Están al inicio de la lista.
+          </span>
+        </p>
+      )}
 
       {estado === 'cargando' && <p className="cargando" role="status">Cargando prospectos…</p>}
 
@@ -107,6 +132,9 @@ export default function Prospectos() {
               <th scope="col">Etapa</th>
               <th scope="col">Próximo contacto</th>
               {!esVendedor && <th scope="col">Vendedor</th>}
+              <th scope="col">
+                <span className="solo-lector">Acciones</span>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -123,10 +151,19 @@ export default function Prospectos() {
                 <td data-etiqueta="Vehículo">{p.vehiculo}</td>
                 <td data-etiqueta="Fuente">{p.fuente}</td>
                 <td data-etiqueta="Etapa">
-                  <span className="etapa">{p.etapa}</span>
+                  <span>
+                    <span className={`etapa etapa-${p.etapa === 'Ganado' ? 'ganado' : p.etapa === 'Perdido' ? 'perdido' : 'abierta'}`}>
+                      {p.etapa}
+                    </span>
+                    {p.motivo_perdida && <span className="celda-secundaria motivo">{p.motivo_perdida}</span>}
+                  </span>
                 </td>
                 <td data-etiqueta="Próximo contacto" className="celda-numero">
-                  {formatearDia(p.fecha_proximo_contacto)}
+                  <span className="celda-contacto">
+                    {p.etapa === 'Ganado' || p.etapa === 'Perdido' ? '—' : formatearDia(p.fecha_proximo_contacto)}
+                    {p.estado_contacto === 'vencido' && <span className="marca-contacto vencido">Vencido</span>}
+                    {p.estado_contacto === 'hoy' && <span className="marca-contacto hoy">Hoy</span>}
+                  </span>
                 </td>
                 {!esVendedor && (
                   <td data-etiqueta="Vendedor">
@@ -141,6 +178,13 @@ export default function Prospectos() {
                     </span>
                   </td>
                 )}
+                <td className="celda-acciones">
+                  {p.etapa !== 'Ganado' && (
+                    <button type="button" className="boton-texto" onClick={() => setSiguiendo(p)}>
+                      Seguimiento<span className="solo-lector"> de {p.cliente}</span>
+                    </button>
+                  )}
+                </td>
               </tr>
             ))}
           </tbody>
@@ -163,6 +207,12 @@ export default function Prospectos() {
           )}
         </Dialogo>
       )}
+
+      <Dialogo abierto={siguiendo !== null} titulo="Seguimiento del prospecto" alCerrar={() => setSiguiendo(null)}>
+        {siguiendo && (
+          <SeguimientoProspecto prospecto={siguiendo} alGuardar={guardarSeguimiento} alCancelar={() => setSiguiendo(null)} />
+        )}
+      </Dialogo>
 
       <Dialogo abierto={registrando} titulo="Nuevo prospecto" alCerrar={() => setRegistrando(false)}>
         <ProspectoFormulario vehiculos={vehiculos} alGuardar={registrar} alCancelar={() => setRegistrando(false)} />
