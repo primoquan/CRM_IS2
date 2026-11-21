@@ -23,20 +23,3 @@ export async function registrar(req, res) {
     throw error;
   }
 }
-
-// GET /api/prospectos/vendedores  (HU-08: vendedores activos para asignar)
-export async function listarVendedores(req, res) {
-  res.json({ vendedores: await prospectoService.listarVendedores() });
-}
-
-// PATCH /api/prospectos/:id/asignar  { idVendedor }  (HU-08, solo Gerente Comercial)
-export async function asignar(req, res) {
-  const prospecto = await prospectoService.asignarVendedor(req.params.id, req.body?.idVendedor, req.usuario);
-  res.json({ prospecto });
-}
-
-// PATCH /api/prospectos/:id/etapa  { etapa, fechaProximoContacto?, motivoPerdida? }  (HU-09)
-export async function actualizarEtapa(req, res) {
-  const prospecto = await prospectoService.actualizarSeguimiento(req.params.id, req.body ?? {}, req.usuario);
-  res.json({ prospecto });
-}

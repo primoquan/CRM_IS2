@@ -1,7 +1,7 @@
 -- AutoVentas CRM - Datos de prueba
 -- Son datos inventados (no son clientes reales). Correr después de 01_esquema.sql.
--- Cantidades del objetivo SMART del MVP: al menos 1 usuario por rol, 8 clientes, 10 vehículos y 3 prospectos.
--- La contraseña de los usuarios de prueba es: Prueba123
+-- Cantidades del objetivo SMART del MVP: 1 usuario por rol, 8 clientes, 10 vehículos y 3 prospectos.
+-- La contraseña de los 3 usuarios de prueba es: Prueba123
 
 INSERT INTO rol (id_rol, nombre_rol) VALUES
     (1, 'Administrador'),
@@ -11,9 +11,7 @@ INSERT INTO rol (id_rol, nombre_rol) VALUES
 INSERT INTO usuario (nombre, correo, clave_hash, id_rol) VALUES
     ('Admin de Prueba',   'admin@autoventas.test',    '$2b$10$.0NURXrvxBwa0HgL0jUnZ.jTexEEVoKsTuJQQMAF/S.MZ3bZ3NKca', 1),
     ('Gerente de Prueba', 'gerente@autoventas.test',  '$2b$10$.0NURXrvxBwa0HgL0jUnZ.jTexEEVoKsTuJQQMAF/S.MZ3bZ3NKca', 2),
-    ('Vendedor de Prueba','vendedor@autoventas.test', '$2b$10$.0NURXrvxBwa0HgL0jUnZ.jTexEEVoKsTuJQQMAF/S.MZ3bZ3NKca', 3),
-    -- Segundo vendedor, para probar la asignación de prospectos (HU-08)
-    ('Vendedora Dos',     'vendedora2@autoventas.test','$2b$10$.0NURXrvxBwa0HgL0jUnZ.jTexEEVoKsTuJQQMAF/S.MZ3bZ3NKca', 3);
+    ('Vendedor de Prueba','vendedor@autoventas.test', '$2b$10$.0NURXrvxBwa0HgL0jUnZ.jTexEEVoKsTuJQQMAF/S.MZ3bZ3NKca', 3);
 
 INSERT INTO cliente (nombre, dpi_nit, telefono, correo, direccion, clasificacion) VALUES
     ('Ana López',        '1000000000101', '5000-0001', 'ana.lopez@correo.test',     'Zona 10, Ciudad de Guatemala', 'Potencial'),
