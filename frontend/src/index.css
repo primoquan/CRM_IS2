@@ -1154,6 +1154,167 @@ th[aria-sort='descending'] .boton-orden {
   white-space: pre-line;
 }
 
+/* Prospectos (HU-07) */
+.cliente-elegido {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 10px 12px;
+  border: 1px solid var(--verde);
+  border-radius: var(--radio);
+  background: var(--verde-suave);
+}
+
+.resultados-cliente {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  overflow: hidden;
+}
+
+.resultados-cliente li + li {
+  border-top: 1px solid var(--linea);
+}
+
+.resultados-cliente button {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: none;
+  background: var(--superficie);
+  color: var(--texto);
+  font: inherit;
+  text-align: left;
+}
+
+.resultados-cliente button:hover {
+  background: var(--verde-suave);
+}
+
+.grupo-cliente-nuevo > .ayuda {
+  margin: -8px 0 12px;
+}
+
+.campo-fecha input {
+  max-width: 220px;
+}
+
+.etapa {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--fondo);
+  border: 1px solid var(--linea);
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.sin-asignar {
+  color: var(--error);
+  font-weight: 600;
+}
+
+/* Asignar vendedor (HU-08) */
+.celda-vendedor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.resumen-prospecto {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 20px;
+  padding: 16px;
+  border-radius: var(--radio);
+  background: var(--fondo);
+}
+
+.resumen-prospecto dt {
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+.resumen-prospecto dd {
+  margin: 2px 0 0;
+  font-weight: 500;
+}
+
+/* Etapas y seguimiento (HU-09) */
+.aviso-contactar {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border: 1px solid #e9c46a;
+  border-left: 4px solid var(--ambar);
+  border-radius: 0 var(--radio) var(--radio) 0;
+  background: #fdf6e3;
+  color: #5c4500;
+}
+
+.aviso-contactar svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.etapa-ganado {
+  border-color: var(--verde);
+  background: var(--verde-suave);
+  color: var(--verde-oscuro);
+}
+
+.etapa-perdido {
+  color: var(--texto-suave);
+  text-decoration: line-through;
+  text-decoration-color: rgba(0, 0, 0, 0.35);
+}
+
+.motivo {
+  max-width: 22ch;
+  white-space: normal;
+}
+
+.celda-contacto {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.marca-contacto {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.marca-contacto.vencido {
+  background: var(--error-suave);
+  color: var(--error);
+}
+
+.marca-contacto.hoy {
+  background: #fdf0c8;
+  color: #6b4f00;
+}
+
+.resumen-seguimiento {
+  margin-bottom: 16px;
+}
+
+.ayuda-etapa {
+  margin: -8px 0 16px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;

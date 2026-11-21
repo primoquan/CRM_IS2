@@ -90,12 +90,18 @@ CREATE TABLE prospecto (
     id_cliente              UUID NOT NULL REFERENCES cliente (id_cliente),
     id_usuario_asignado     UUID REFERENCES usuario (id_usuario),
     id_vehiculo_interes     UUID REFERENCES vehiculo (id_vehiculo),
-    fuente                  VARCHAR(30) NOT NULL,
+    -- HU-07: de dónde vino el prospecto
+    fuente                  VARCHAR(30) NOT NULL
+                            CONSTRAINT fuente_valida CHECK (fuente IN ('Visita', 'Llamada', 'Redes sociales', 'Referido')),
     etapa                   VARCHAR(20) NOT NULL DEFAULT 'Nuevo'
                             CHECK (etapa IN ('Nuevo', 'Contactado', 'Cotizado', 'En negociación', 'Ganado', 'Perdido')),
     fecha_registro          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     fecha_proximo_contacto  DATE,
     motivo_perdida          TEXT,
+    id_usuario_creador      UUID REFERENCES usuario (id_usuario),
+    -- HU-08: quién asignó el vendedor y cuándo
+    id_usuario_asigno       UUID REFERENCES usuario (id_usuario),
+    asignado_en             TIMESTAMPTZ,
     -- Regla de la HU-09: si el prospecto se pierde, el motivo es obligatorio
     CONSTRAINT motivo_si_perdido CHECK (etapa <> 'Perdido' OR motivo_perdida IS NOT NULL)
 );

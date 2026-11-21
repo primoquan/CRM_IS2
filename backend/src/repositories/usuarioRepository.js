@@ -101,3 +101,15 @@ export async function actualizar(idUsuario, cambios) {
   valores.push(idUsuario);
   await query(`UPDATE usuario SET ${columnas.join(', ')} WHERE id_usuario = $${valores.length}`, valores);
 }
+
+// HU-08: vendedores a los que se les puede asignar un prospecto (activos y con rol Vendedor)
+export async function listarVendedoresActivos() {
+  const { rows } = await query(
+    `SELECT u.id_usuario AS id, u.nombre
+       FROM usuario u
+       JOIN rol r ON r.id_rol = u.id_rol
+      WHERE r.nombre_rol = 'Vendedor' AND u.activo
+      ORDER BY u.nombre`,
+  );
+  return rows;
+}

@@ -1,7 +1,7 @@
 -- AutoVentas CRM - Datos de prueba
 -- Son datos inventados (no son clientes reales). Correr después de 01_esquema.sql.
--- Cantidades del objetivo SMART del MVP: 1 usuario por rol, 8 clientes, 10 vehículos y 3 prospectos.
--- La contraseña de los 3 usuarios de prueba es: Prueba123
+-- Cantidades del objetivo SMART del MVP: al menos 1 usuario por rol, 8 clientes, 10 vehículos y 3 prospectos.
+-- La contraseña de los usuarios de prueba es: Prueba123
 
 INSERT INTO rol (id_rol, nombre_rol) VALUES
     (1, 'Administrador'),
@@ -11,7 +11,9 @@ INSERT INTO rol (id_rol, nombre_rol) VALUES
 INSERT INTO usuario (nombre, correo, clave_hash, id_rol) VALUES
     ('Admin de Prueba',   'admin@autoventas.test',    '$2b$10$.0NURXrvxBwa0HgL0jUnZ.jTexEEVoKsTuJQQMAF/S.MZ3bZ3NKca', 1),
     ('Gerente de Prueba', 'gerente@autoventas.test',  '$2b$10$.0NURXrvxBwa0HgL0jUnZ.jTexEEVoKsTuJQQMAF/S.MZ3bZ3NKca', 2),
-    ('Vendedor de Prueba','vendedor@autoventas.test', '$2b$10$.0NURXrvxBwa0HgL0jUnZ.jTexEEVoKsTuJQQMAF/S.MZ3bZ3NKca', 3);
+    ('Vendedor de Prueba','vendedor@autoventas.test', '$2b$10$.0NURXrvxBwa0HgL0jUnZ.jTexEEVoKsTuJQQMAF/S.MZ3bZ3NKca', 3),
+    -- Segundo vendedor, para probar la asignación de prospectos (HU-08)
+    ('Vendedora Dos',     'vendedora2@autoventas.test','$2b$10$.0NURXrvxBwa0HgL0jUnZ.jTexEEVoKsTuJQQMAF/S.MZ3bZ3NKca', 3);
 
 INSERT INTO cliente (nombre, dpi_nit, telefono, correo, direccion, clasificacion) VALUES
     ('Ana López',        '1000000000101', '5000-0001', 'ana.lopez@correo.test',     'Zona 10, Ciudad de Guatemala', 'Potencial'),
@@ -39,10 +41,10 @@ INSERT INTO vehiculo (marca, modelo, anio, condicion, color, precio, kilometraje
     ('Toyota',     'RAV4',     2023, 'Usado', 'Negro',  255000.00,  30000, 'Automática', 'Híbrido',  'Disponible');
 
 -- 3 prospectos asignados al vendedor de prueba
-INSERT INTO prospecto (id_cliente, id_usuario_asignado, id_vehiculo_interes, fuente, etapa, fecha_proximo_contacto)
-SELECT c.id_cliente, u.id_usuario, v.id_vehiculo, p.fuente, p.etapa, CURRENT_DATE + p.dias
+INSERT INTO prospecto (id_cliente, id_usuario_asignado, id_vehiculo_interes, fuente, etapa, fecha_proximo_contacto, id_usuario_creador)
+SELECT c.id_cliente, u.id_usuario, v.id_vehiculo, p.fuente, p.etapa, CURRENT_DATE + p.dias, u.id_usuario
 FROM (VALUES
-        ('1000000000101', 'Toyota', 'Corolla', 'Visita a sala', 'Nuevo',      2),
+        ('1000000000101', 'Toyota', 'Corolla', 'Visita',        'Nuevo',      2),
         ('1000000000303', 'Honda',  'Civic',   'Referido',      'Contactado', 1),
         ('1000000000505', 'Mazda',  'CX-5',    'Llamada',       'Nuevo',      3)
      ) AS p (dpi_nit, marca, modelo, fuente, etapa, dias)

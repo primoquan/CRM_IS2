@@ -47,8 +47,8 @@ export async function cambiarClasificacion(idCliente, clasificacion, idUsuario) 
   return clienteRepository.buscarPorId(idCliente);
 }
 
-// Revisa y limpia los datos del formulario (se usa al registrar y al editar)
-function validarDatos(datos) {
+// Revisa y limpia los datos del formulario (se usa al registrar, al editar y desde prospectos)
+export function validarDatos(datos) {
   const nombre = String(datos.nombre ?? '').trim();
   if (nombre.length < 3 || nombre.length > 120) {
     throw new ErrorDeNegocio(400, 'Escribe el nombre del cliente (de 3 a 120 caracteres).');
@@ -78,8 +78,8 @@ function validarDatos(datos) {
 }
 
 // Criterio HU-03: avisa si ya existe un cliente con el mismo DPI, NIT o correo
-async function revisarDuplicado(limpios, exceptoId = null) {
-  const duplicado = await clienteRepository.buscarDuplicado({ dpiNit: limpios.dpiNit, correo: limpios.correo, exceptoId });
+export async function revisarDuplicado(limpios, exceptoId = null, bd = undefined) {
+  const duplicado = await clienteRepository.buscarDuplicado({ dpiNit: limpios.dpiNit, correo: limpios.correo, exceptoId }, bd);
   if (duplicado) {
     const campo = limpios.dpiNit && duplicado.dpi_nit === limpios.dpiNit ? 'ese DPI/NIT' : 'ese correo';
     throw new ErrorDeNegocio(409, `Ya existe un cliente con ${campo}: ${duplicado.nombre}.`);

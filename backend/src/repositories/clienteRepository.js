@@ -46,8 +46,9 @@ export async function buscarPorId(idCliente) {
 
 // Devuelve el cliente que ya usa ese DPI/NIT o ese correo (para avisar del duplicado)
 // exceptoId: al editar, el propio cliente no cuenta como duplicado
-export async function buscarDuplicado({ dpiNit, correo, exceptoId = null }) {
-  const { rows } = await query(
+// bd: permite usar esta consulta dentro de una transacción (HU-07)
+export async function buscarDuplicado({ dpiNit, correo, exceptoId = null }, bd = { query }) {
+  const { rows } = await bd.query(
     `SELECT nombre, dpi_nit, correo
        FROM cliente
       WHERE (($1::varchar IS NOT NULL AND dpi_nit = $1) OR LOWER(correo) = LOWER($2))
@@ -58,8 +59,8 @@ export async function buscarDuplicado({ dpiNit, correo, exceptoId = null }) {
   return rows[0] || null;
 }
 
-export async function crear({ nombre, dpiNit, telefono, correo, direccion, idUsuarioCreador }) {
-  const { rows } = await query(
+export async function crear({ nombre, dpiNit, telefono, correo, direccion, idUsuarioCreador }, bd = { query }) {
+  const { rows } = await bd.query(
     `INSERT INTO cliente (nombre, dpi_nit, telefono, correo, direccion, id_usuario_creador)
      VALUES ($1, $2, $3, $4, $5, $6)
      RETURNING id_cliente AS id`,
