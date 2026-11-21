@@ -1,0 +1,127 @@
+-- AutoVentas CRM - Esquema de la base de datos (PostgreSQL en Supabase)
+-- Sale del modelo entidad-relación del Entregable 7: 8 tablas.
+-- Cómo usarlo: en Supabase, SQL Editor, pegar este archivo completo y darle Run.
+-- Se puede correr varias veces: primero borra las tablas si ya existen.
+
+DROP TABLE IF EXISTS venta, cotizacion, prospecto, interaccion, vehiculo, cliente, usuario, rol CASCADE;
+
+CREATE EXTENSION IF NOT EXISTS pgcrypto; -- para gen_random_uuid()
+
+-- Roles del sistema (los da el enunciado)
+CREATE TABLE rol (
+    id_rol      INT PRIMARY KEY,
+    nombre_rol  VARCHAR(50) NOT NULL UNIQUE
+);
+
+-- Usuarios que entran al sistema (HU-01, HU-02)
+CREATE TABLE usuario (
+    id_usuario  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    nombre      VARCHAR(100) NOT NULL,
+    correo      VARCHAR(120) NOT NULL UNIQUE,
+    clave_hash  VARCHAR(100) NOT NULL,
+    id_rol      INT NOT NULL REFERENCES rol (id_rol),
+    activo      BOOLEAN NOT NULL DEFAULT TRUE,
+    creado_en   TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
+-- Clientes (HU-03, HU-04, HU-06)
+CREATE TABLE cliente (
+    id_cliente     UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    nombre         VARCHAR(120) NOT NULL,
+    dpi_nit        VARCHAR(20) NOT NULL UNIQUE,
+    telefono       VARCHAR(20),
+    correo         VARCHAR(120),
+    direccion      TEXT,
+    clasificacion  VARCHAR(20) NOT NULL DEFAULT 'Potencial'
+                   CHECK (clasificacion IN ('Potencial', 'Activo', 'Frecuente', 'Inactivo')),
+    creado_en      TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
+-- Historial de interacciones con el cliente (HU-05). No se editan ni se borran.
+CREATE TABLE interaccion (
+    id_interaccion  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    id_cliente      UUID NOT NULL REFERENCES cliente (id_cliente),
+    id_usuario      UUID NOT NULL REFERENCES usuario (id_usuario),
+    fecha           TIMESTAMP NOT NULL DEFAULT NOW(),
+    tipo            VARCHAR(20) NOT NULL
+                    CHECK (tipo IN ('Llamada', 'Visita', 'Correo', 'WhatsApp')),
+    descripcion     TEXT NOT NULL
+);
+
+-- Catálogo de vehículos (HU-10, HU-11)
+CREATE TABLE vehiculo (
+    id_vehiculo  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    marca        VARCHAR(50) NOT NULL,
+    modelo       VARCHAR(50) NOT NULL,
+    anio         INT NOT NULL CHECK (anio BETWEEN 1990 AND 2100),
+    condicion    VARCHAR(10) NOT NULL CHECK (condicion IN ('Nuevo', 'Usado')),
+    color        VARCHAR(30),
+    precio       DECIMAL(12, 2) NOT NULL CHECK (precio > 0),
+    kilometraje  INT NOT NULL DEFAULT 0 CHECK (kilometraje >= 0),
+    transmision  VARCHAR(20),
+    combustible  VARCHAR(20),
+    estado       VARCHAR(20) NOT NULL DEFAULT 'Disponible'
+                 CHECK (estado IN ('Disponible', 'Reservado', 'Vendido'))
+);
+
+-- Prospectos (HU-07, HU-08, HU-09)
+CREATE TABLE prospecto (
+    id_prospecto            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    id_cliente              UUID NOT NULL REFERENCES cliente (id_cliente),
+    id_usuario_asignado     UUID REFERENCES usuario (id_usuario),
+    id_vehiculo_interes     UUID REFERENCES vehiculo (id_vehiculo),
+    fuente                  VARCHAR(30) NOT NULL,
+    etapa                   VARCHAR(20) NOT NULL DEFAULT 'Nuevo'
+                            CHECK (etapa IN ('Nuevo', 'Contactado', 'Cotizado', 'En negociación', 'Ganado', 'Perdido')),
+    fecha_registro          TIMESTAMP NOT NULL DEFAULT NOW(),
+    fecha_proximo_contacto  DATE,
+    motivo_perdida          TEXT,
+    -- Regla de la HU-09: si el prospecto se pierde, el motivo es obligatorio
+    CONSTRAINT motivo_si_perdido CHECK (etapa <> 'Perdido' OR motivo_perdida IS NOT NULL)
+);
+
+-- Cotizaciones (HU-12, HU-13)
+CREATE TABLE cotizacion (
+    id_cotizacion      UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    id_prospecto       UUID NOT NULL REFERENCES prospecto (id_prospecto),
+    id_vehiculo        UUID NOT NULL REFERENCES vehiculo (id_vehiculo),
+    id_usuario         UUID NOT NULL REFERENCES usuario (id_usuario),
+    numero_cotizacion  VARCHAR(20) NOT NULL UNIQUE,
+    fecha_emision      DATE NOT NULL DEFAULT CURRENT_DATE,
+    vigencia_dias      INT NOT NULL DEFAULT 15 CHECK (vigencia_dias > 0),
+    precio_lista       DECIMAL(12, 2) NOT NULL CHECK (precio_lista > 0),
+    descuento          DECIMAL(12, 2) NOT NULL DEFAULT 0 CHECK (descuento >= 0),
+    total              DECIMAL(12, 2) NOT NULL CHECK (total >= 0),
+    estado             VARCHAR(20) NOT NULL DEFAULT 'Enviada'
+                       CHECK (estado IN ('Enviada', 'Aceptada', 'Rechazada', 'Vencida')),
+    CONSTRAINT descuento_valido CHECK (descuento <= precio_lista)
+);
+
+-- Ventas (HU-13). Una cotización da máximo una venta y un vehículo se vende una sola vez.
+CREATE TABLE venta (
+    id_venta       UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    id_cotizacion  UUID NOT NULL UNIQUE REFERENCES cotizacion (id_cotizacion),
+    id_cliente     UUID NOT NULL REFERENCES cliente (id_cliente),
+    id_usuario     UUID NOT NULL REFERENCES usuario (id_usuario),
+    id_vehiculo    UUID NOT NULL UNIQUE REFERENCES vehiculo (id_vehiculo),
+    fecha_venta    TIMESTAMP NOT NULL DEFAULT NOW(),
+    monto_final    DECIMAL(12, 2) NOT NULL CHECK (monto_final >= 0),
+    forma_pago     VARCHAR(20) NOT NULL CHECK (forma_pago IN ('Contado', 'Financiado'))
+);
+
+-- Índices para las búsquedas más comunes
+CREATE INDEX idx_cliente_nombre ON cliente (nombre);
+CREATE INDEX idx_prospecto_asignado ON prospecto (id_usuario_asignado);
+CREATE INDEX idx_interaccion_cliente ON interaccion (id_cliente, fecha);
+
+-- Seguridad en Supabase: el backend se conecta directo a PostgreSQL (dueño de las tablas),
+-- así que no le afecta. Activar RLS sin políticas bloquea el acceso desde la API pública de
+-- Supabase (llave anon), que no usamos.
+ALTER TABLE rol ENABLE ROW LEVEL SECURITY;
+ALTER TABLE usuario ENABLE ROW LEVEL SECURITY;
+ALTER TABLE cliente ENABLE ROW LEVEL SECURITY;
+ALTER TABLE interaccion ENABLE ROW LEVEL SECURITY;
+ALTER TABLE vehiculo ENABLE ROW LEVEL SECURITY;
+ALTER TABLE prospecto ENABLE ROW LEVEL SECURITY;
+ALTER TABLE cotizacion ENABLE ROW LEVEL SECURITY;
+ALTER TABLE venta ENABLE ROW LEVEL SECURITY;
