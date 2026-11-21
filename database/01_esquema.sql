@@ -99,6 +99,9 @@ CREATE TABLE prospecto (
     fecha_proximo_contacto  DATE,
     motivo_perdida          TEXT,
     id_usuario_creador      UUID REFERENCES usuario (id_usuario),
+    -- HU-08: quién asignó el vendedor y cuándo
+    id_usuario_asigno       UUID REFERENCES usuario (id_usuario),
+    asignado_en             TIMESTAMPTZ,
     -- Regla de la HU-09: si el prospecto se pierde, el motivo es obligatorio
     CONSTRAINT motivo_si_perdido CHECK (etapa <> 'Perdido' OR motivo_perdida IS NOT NULL)
 );
