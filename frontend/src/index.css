@@ -1411,6 +1411,85 @@ th[aria-sort='descending'] .boton-orden {
   color: var(--texto-suave);
 }
 
+/* HU-13: venta */
+.estado-cotizacion-vendida {
+  border-color: var(--verde-oscuro);
+  background: var(--verde-oscuro);
+  color: #fff;
+}
+
+.panel-seguimiento {
+  max-width: 800px;
+  margin-bottom: 16px;
+  padding: 16px 20px;
+  border: 1px solid var(--linea);
+  border-left: 4px dashed var(--ambar);
+  border-radius: var(--radio);
+  background: var(--superficie);
+}
+
+.panel-seguimiento h2 {
+  margin: 0 0 4px;
+  font-size: 1.05rem;
+}
+
+.panel-seguimiento p {
+  margin: 0 0 12px;
+}
+
+.panel-seguimiento .aviso-exito,
+.panel-seguimiento .mensaje-error {
+  margin: 12px 0 0;
+}
+
+.panel-botones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.panel-venta {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  max-width: 800px;
+  margin-bottom: 16px;
+  padding: 16px 20px;
+  border-radius: var(--radio);
+  background: var(--verde-suave);
+  color: var(--verde-oscuro);
+}
+
+.panel-venta svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.panel-venta p {
+  margin: 0;
+}
+
+.panel-venta-titulo {
+  font-weight: 700;
+}
+
+.cambios-venta {
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border-radius: var(--radio);
+  background: var(--fondo);
+}
+
+.cambios-venta p {
+  margin: 0;
+}
+
+.cambios-venta ul {
+  margin: 6px 0;
+  padding-left: 20px;
+}
+
 .acciones-cotizacion {
   display: flex;
   flex-wrap: wrap;

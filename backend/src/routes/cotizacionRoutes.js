@@ -10,5 +10,7 @@ router.use(verificarToken, permitirRoles('Vendedor', 'Gerente Comercial'));
 router.get('/', cotizacionController.listar);
 router.get('/:id', cotizacionController.obtener);
 router.post('/', permitirRoles('Vendedor'), cotizacionController.generar);
+router.patch('/:id/estado', permitirRoles('Vendedor'), cotizacionController.cambiarEstado);
+router.post('/:id/convertir-venta', permitirRoles('Vendedor'), cotizacionController.convertirEnVenta);
 
 export default router;
