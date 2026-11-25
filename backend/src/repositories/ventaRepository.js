@@ -28,7 +28,7 @@ export async function marcarVehiculoVendido(idVehiculo, bd) {
 // 3. El prospecto pasa a Ganado (ya no necesita próximo contacto)
 export async function marcarProspectoGanado(idProspecto, bd) {
   await bd.query(
-    `UPDATE prospecto SET etapa = 'Ganado', fecha_proximo_contacto = NULL, motivo_perdida = NULL
+    `UPDATE prospecto SET etapa = 'Ganado', fecha_proximo_contacto = NULL, motivo_perdida = NULL, cerrado_en = NOW()
       WHERE id_prospecto = $1`,
     [idProspecto],
   );

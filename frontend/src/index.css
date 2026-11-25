@@ -1411,6 +1411,151 @@ th[aria-sort='descending'] .boton-orden {
   color: var(--texto-suave);
 }
 
+/* HU-15: dashboard del Gerente */
+.dashboard {
+  margin: 24px 0 32px;
+}
+
+.dashboard-encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.dashboard-encabezado h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-stretch: 112%;
+}
+
+.dashboard[aria-busy='true'] .reporte-resumen,
+.dashboard[aria-busy='true'] .funnel {
+  opacity: 0.6;
+}
+
+.reporte-resumen .dato-apoyo {
+  margin-top: 2px;
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+  font-weight: 400;
+  font-stretch: 100%;
+}
+
+.funnel {
+  padding: 16px 20px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  background: var(--superficie);
+}
+
+.funnel-encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-bottom: 12px;
+}
+
+.funnel-encabezado h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.funnel-encabezado .nota {
+  margin: 0;
+}
+
+.funnel-etapas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Cada etapa es un carril de carretera: la barra avanza de izquierda a derecha */
+.funnel-etapas li {
+  display: grid;
+  grid-template-columns: 9.5rem 1fr 2.5rem;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+}
+
+.funnel-etapa {
+  font-weight: 500;
+}
+
+.funnel-carril {
+  height: 14px;
+  border-radius: 7px;
+  background: var(--fondo);
+  overflow: hidden;
+}
+
+.funnel-barra {
+  display: block;
+  height: 100%;
+  border-radius: 7px;
+  background: var(--verde);
+}
+
+.funnel-etapas li:nth-child(2) .funnel-barra {
+  background: color-mix(in srgb, var(--verde) 85%, var(--asfalto));
+}
+
+.funnel-etapas li:nth-child(3) .funnel-barra {
+  background: color-mix(in srgb, var(--verde) 70%, var(--asfalto));
+}
+
+.funnel-etapas li:nth-child(4) .funnel-barra {
+  background: var(--verde-oscuro);
+}
+
+.funnel-numero {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.funnel-resultado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 20px;
+  margin: 12px 0 0;
+  padding-top: 12px;
+  border-top: 2px dashed var(--ambar);
+}
+
+.funnel-resultado .nota {
+  margin: 0;
+}
+
+.dashboard-enlace {
+  margin-top: 12px;
+  color: var(--verde-oscuro);
+  font-weight: 600;
+}
+
+.dashboard-enlace:hover {
+  text-decoration: underline;
+}
+
+.titulo-opciones {
+  margin: 0 0 12px;
+  font-size: 1.1rem;
+}
+
+@media (max-width: 700px) {
+  .funnel-etapas li {
+    grid-template-columns: 7.5rem 1fr 2rem;
+    gap: 8px;
+  }
+}
+
 /* HU-14: reportes */
 .periodo {
   display: flex;

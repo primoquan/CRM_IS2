@@ -1,8 +1,10 @@
 // Pantalla de inicio después del login: muestra las opciones del rol y para qué sirve cada una.
+// Al Gerente Comercial le muestra primero el dashboard (HU-15).
 import { Link, useLocation } from 'react-router-dom';
 import { CircleAlert } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
-import { menuDelRol } from '../config/menu.js';
+import { menuDelRol, ROLES } from '../config/menu.js';
+import Dashboard from '../components/Dashboard.jsx';
 
 export default function Inicio() {
   const { usuario } = useAuth();
@@ -18,7 +20,11 @@ export default function Inicio() {
         </p>
       )}
       <h1>Hola, {usuario.nombre}</h1>
-      <p className="nota">Entraste como {usuario.rol}. Esto es lo que puedes hacer:</p>
+      <p className="nota">Entraste como {usuario.rol}.</p>
+
+      {usuario.rol === ROLES.GERENTE && <Dashboard />}
+
+      <h2 className="titulo-opciones">Lo que puedes hacer</h2>
 
       <ul className="opciones">
         {opciones.map(({ ruta, texto, descripcion, icono: Icono }) => (

@@ -1,4 +1,4 @@
-// HU-14: reporte de ventas por rango de fechas.
+// HU-14: reporte de ventas por rango de fechas. HU-15: dashboard del Gerente Comercial.
 import * as reporteRepository from '../repositories/reporteRepository.js';
 import { ErrorDeNegocio } from '../utils/validaciones.js';
 
@@ -39,4 +39,34 @@ export async function ventas(filtros) {
     reporteRepository.ventas(desde, hasta),
   ]);
   return { desde, hasta, resumen, vendedores, vehiculos, ventas: detalle };
+}
+
+// HU-15: el dashboard muestra el mes actual o el año actual
+export const PERIODOS_DASHBOARD = ['mes', 'anio'];
+
+export async function dashboard({ periodo: tipo = 'mes' } = {}) {
+  if (!PERIODOS_DASHBOARD.includes(tipo)) {
+    throw new ErrorDeNegocio(400, 'Elige el período: mes o año.');
+  }
+  const hoy = hoyGuatemala();
+  const desde = tipo === 'mes' ? `${hoy.slice(0, 8)}01` : `${hoy.slice(0, 5)}01-01`;
+  const [etapas, cerrados, ventasPeriodo, abiertas] = await Promise.all([
+    reporteRepository.funnel(),
+    reporteRepository.conversion(desde, hoy),
+    reporteRepository.resumen(desde, hoy),
+    reporteRepository.cotizacionesAbiertas(),
+  ]);
+  const totalCerrados = cerrados.ganados + cerrados.perdidos;
+  return {
+    periodo: tipo,
+    desde,
+    hasta: hoy,
+    funnel: etapas,
+    conversion: {
+      ...cerrados,
+      porcentaje: totalCerrados > 0 ? Math.round((cerrados.ganados / totalCerrados) * 100) : null,
+    },
+    ventas: ventasPeriodo,
+    cotizacionesAbiertas: abiertas,
+  };
 }

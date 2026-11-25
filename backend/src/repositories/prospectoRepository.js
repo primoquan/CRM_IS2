@@ -68,7 +68,9 @@ export async function asignar(idProspecto, idVendedor, idUsuarioAsigno) {
 export async function actualizarSeguimiento(idProspecto, { etapa, fechaProximoContacto, motivoPerdida }) {
   await query(
     `UPDATE prospecto
-        SET etapa = $1, fecha_proximo_contacto = $2, motivo_perdida = $3
+        SET etapa = $1::text, fecha_proximo_contacto = $2, motivo_perdida = $3,
+            -- HU-15: al perderse se guarda cuándo se cerró; si se reabre, se borra
+            cerrado_en = CASE WHEN $1::text = 'Perdido' THEN COALESCE(cerrado_en, NOW()) ELSE NULL END
       WHERE id_prospecto = $4`,
     [etapa, fechaProximoContacto, motivoPerdida, idProspecto],
   );
