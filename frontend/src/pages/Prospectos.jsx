@@ -1,7 +1,7 @@
 // Pantalla de prospectos. HU-07: registrar prospectos. HU-08: el Gerente asigna o cambia el vendedor.
 // HU-09: cambiar la etapa y ver primero a quién hay que contactar hoy.
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { CalendarClock, Plus } from 'lucide-react';
 import { prospectosApi } from '../api/prospectos.js';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -14,6 +14,7 @@ import SeguimientoProspecto from '../components/SeguimientoProspecto.jsx';
 
 export default function Prospectos() {
   const { usuario } = useAuth();
+  const navegar = useNavigate();
   const [prospectos, setProspectos] = useState([]);
   const [vehiculos, setVehiculos] = useState([]);
   const [estado, setEstado] = useState('cargando'); // cargando | listo | error
@@ -182,6 +183,11 @@ export default function Prospectos() {
                   {p.etapa !== 'Ganado' && (
                     <button type="button" className="boton-texto" onClick={() => setSiguiendo(p)}>
                       Seguimiento<span className="solo-lector"> de {p.cliente}</span>
+                    </button>
+                  )}
+                  {esVendedor && p.etapa !== 'Ganado' && p.etapa !== 'Perdido' && (
+                    <button type="button" className="boton-texto" onClick={() => navegar('/cotizaciones', { state: { idProspecto: p.id } })}>
+                      Cotizar<span className="solo-lector"> a {p.cliente}</span>
                     </button>
                   )}
                 </td>

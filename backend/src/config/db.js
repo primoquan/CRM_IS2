@@ -3,6 +3,10 @@
 // para evitar inyección SQL.
 import pg from 'pg';
 
+// Las columnas DATE (sin hora, como la vigencia o el próximo contacto) se devuelven como texto
+// "AAAA-MM-DD". Si no, Node las convierte a fecha con hora y se pueden correr un día según la zona horaria.
+pg.types.setTypeParser(1082, (valor) => valor);
+
 const usaSSL = !/localhost|127\.0\.0\.1/.test(process.env.DATABASE_URL || '');
 
 export const pool = new pg.Pool({

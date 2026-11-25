@@ -6,6 +6,7 @@ import usuarioRoutes from './usuarioRoutes.js';
 import clienteRoutes from './clienteRoutes.js';
 import prospectoRoutes from './prospectoRoutes.js';
 import vehiculoRoutes from './vehiculoRoutes.js';
+import cotizacionRoutes from './cotizacionRoutes.js';
 
 const router = Router();
 
@@ -24,5 +25,6 @@ router.use('/usuarios', usuarioRoutes);
 router.use('/clientes', clienteRoutes);
 router.use('/prospectos', prospectoRoutes);
 router.use('/vehiculos', vehiculoRoutes);
+router.use('/cotizaciones', cotizacionRoutes);
 
 export default router;

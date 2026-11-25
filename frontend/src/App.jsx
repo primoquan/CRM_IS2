@@ -11,6 +11,8 @@ import Clientes from './pages/Clientes.jsx';
 import FichaCliente from './pages/FichaCliente.jsx';
 import Prospectos from './pages/Prospectos.jsx';
 import Vehiculos from './pages/Vehiculos.jsx';
+import Cotizaciones from './pages/Cotizaciones.jsx';
+import DetalleCotizacion from './pages/DetalleCotizacion.jsx';
 
 // Pantallas ya programadas. Las demás opciones del menú muestran "Próximamente".
 const PANTALLAS = {
@@ -18,6 +20,7 @@ const PANTALLAS = {
   '/clientes': Clientes,
   '/prospectos': Prospectos,
   '/vehiculos': Vehiculos,
+  '/cotizaciones': Cotizaciones,
 };
 
 export default function App() {
@@ -32,6 +35,14 @@ export default function App() {
         }
       >
         <Route index element={<Inicio />} />
+        <Route
+          path="/cotizaciones/:id"
+          element={
+            <RutaProtegida roles={[ROLES.VENDEDOR, ROLES.GERENTE]}>
+              <DetalleCotizacion />
+            </RutaProtegida>
+          }
+        />
         <Route
           path="/clientes/:id"
           element={
