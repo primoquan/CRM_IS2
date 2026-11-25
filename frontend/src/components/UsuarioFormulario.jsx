@@ -1,8 +1,7 @@
 // Formulario para crear o editar un usuario (HU-02).
 import { useState } from 'react';
 import { CircleAlert } from 'lucide-react';
-
-const CORREO_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import { CORREO_VALIDO } from '../utils/validaciones.js';
 
 function validar(datos, esNuevo) {
   const errores = {};

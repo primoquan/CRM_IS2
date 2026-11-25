@@ -1,6 +1,9 @@
 // Consultas SQL de la tabla vehiculo (HU-07 usa la lista de no vendidos; HU-10 el catálogo completo).
 import { query } from '../config/db.js';
 
+// Conexión por defecto; dentro de una transacción se pasa la del cliente de la transacción
+const CONEXION = { query };
+
 const CAMPOS = `id_vehiculo AS id, marca, modelo, anio, condicion, color, precio, kilometraje,
   transmision, combustible, estado`;
 
@@ -41,7 +44,7 @@ export async function inventario() {
   return rows;
 }
 
-export async function buscarPorId(idVehiculo, bd = { query }) {
+export async function buscarPorId(idVehiculo, bd = CONEXION) {
   const { rows } = await bd.query(`SELECT ${CAMPOS} FROM vehiculo WHERE id_vehiculo = $1`, [idVehiculo]);
   return rows[0] || null;
 }

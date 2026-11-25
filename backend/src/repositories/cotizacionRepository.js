@@ -1,6 +1,9 @@
 // Consultas SQL de la tabla cotizacion (HU-12). Siempre con parámetros ($1).
 import { query } from '../config/db.js';
 
+// Conexión por defecto; dentro de una transacción se pasa la del cliente de la transacción
+const CONEXION = { query };
+
 // Fecha de hoy en Guatemala (Supabase trabaja en UTC)
 const HOY_GT = `(NOW() AT TIME ZONE 'America/Guatemala')::date`;
 
@@ -62,7 +65,7 @@ export async function crear(datos, bd) {
 }
 
 // HU-13: cambiar el estado (Aceptada, Rechazada o Vencida)
-export async function cambiarEstado(idCotizacion, estado, bd = { query }) {
+export async function cambiarEstado(idCotizacion, estado, bd = CONEXION) {
   await bd.query(`UPDATE cotizacion SET estado = $1 WHERE id_cotizacion = $2`, [estado, idCotizacion]);
 }
 

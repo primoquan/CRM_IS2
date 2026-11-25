@@ -2,8 +2,7 @@
 import { useState } from 'react';
 import { CircleAlert } from 'lucide-react';
 import { formatearFechaHora } from '../utils/formato.js';
-
-const CORREO_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import { CORREO_VALIDO } from '../utils/validaciones.js';
 
 function telefonoValido(texto) {
   const digitos = texto.replace(/^\s*\+?502/, '').replace(/[\s-]/g, '');

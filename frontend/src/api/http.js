@@ -2,12 +2,20 @@
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 const LLAVE_TOKEN = 'autoventas_token';
 
+// Un JWT son 3 partes en base64url separadas por punto. Si lo guardado no tiene ese formato
+// (alguien lo modificó en el navegador), no se usa.
+const FORMATO_JWT = /^[\w-]+\.[\w-]+\.[\w-]+$/;
+
 export function guardarToken(token) {
+  if (typeof token !== 'string' || !FORMATO_JWT.test(token)) {
+    throw new Error('La respuesta del servidor no trae una sesión válida.');
+  }
   localStorage.setItem(LLAVE_TOKEN, token);
 }
 
 export function leerToken() {
-  return localStorage.getItem(LLAVE_TOKEN);
+  const token = localStorage.getItem(LLAVE_TOKEN);
+  return token && FORMATO_JWT.test(token) ? token : null;
 }
 
 export function borrarToken() {
