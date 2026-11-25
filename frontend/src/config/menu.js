@@ -60,8 +60,8 @@ export const MENU = [
     texto: 'Reportes',
     icono: ChartColumn,
     roles: [ROLES.ADMIN, ROLES.GERENTE],
-    historia: 'HU-14 y HU-15',
-    descripcion: 'Ventas por período y rendimiento de cada vendedor.',
+    historia: 'HU-14',
+    descripcion: 'Ventas por período, rendimiento de cada vendedor y vehículos más vendidos.',
   },
 ];
 
