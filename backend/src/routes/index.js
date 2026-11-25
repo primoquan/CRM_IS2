@@ -5,6 +5,7 @@ import authRoutes from './authRoutes.js';
 import usuarioRoutes from './usuarioRoutes.js';
 import clienteRoutes from './clienteRoutes.js';
 import prospectoRoutes from './prospectoRoutes.js';
+import vehiculoRoutes from './vehiculoRoutes.js';
 
 const router = Router();
 
@@ -22,5 +23,6 @@ router.use('/auth', authRoutes);
 router.use('/usuarios', usuarioRoutes);
 router.use('/clientes', clienteRoutes);
 router.use('/prospectos', prospectoRoutes);
+router.use('/vehiculos', vehiculoRoutes);
 
 export default router;

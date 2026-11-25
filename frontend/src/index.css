@@ -1315,6 +1315,23 @@ th[aria-sort='descending'] .boton-orden {
   margin: -8px 0 16px;
 }
 
+/* Catálogo de vehículos (HU-10) */
+.estado-vehiculo-disponible {
+  border-color: var(--verde);
+  background: var(--verde-suave);
+  color: var(--verde-oscuro);
+}
+
+.estado-vehiculo-reservado {
+  border-color: #e9c46a;
+  background: #fdf6e3;
+  color: #6b4f00;
+}
+
+.estado-vehiculo-vendido {
+  color: var(--texto-suave);
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
