@@ -1332,6 +1332,46 @@ th[aria-sort='descending'] .boton-orden {
   color: var(--texto-suave);
 }
 
+/* Disponibilidad (HU-11) */
+.inventario {
+  margin-bottom: 24px;
+}
+
+.inventario summary {
+  min-height: 44px;
+  padding: 10px 0;
+  font-stretch: 112%;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tabla-compacta {
+  max-width: 560px;
+}
+
+.tabla-compacta td {
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+.filtros-vehiculos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  align-items: end;
+  gap: 12px;
+  margin: 0 0 12px;
+  padding: 0;
+  border: none;
+}
+
+.filtros-vehiculos label {
+  font-size: 0.9rem;
+}
+
+.limpiar-filtros {
+  justify-self: start;
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
