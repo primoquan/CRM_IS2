@@ -12,7 +12,8 @@ const usaSSL = !/localhost|127\.0\.0\.1/.test(process.env.DATABASE_URL || '');
 export const pool = new pg.Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: usaSSL ? { rejectUnauthorized: false } : false,
-  max: 10,
+  // En Vercel cada función abre su propia conexión: con 1 no se acaban las del plan gratis de Supabase
+  max: process.env.VERCEL ? 1 : 10,
 });
 
 // Atajo para hacer una consulta: query('SELECT ... WHERE id = $1', [id])
