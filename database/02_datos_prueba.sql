@@ -8,12 +8,16 @@ INSERT INTO rol (id_rol, nombre_rol) VALUES
     (2, 'Gerente Comercial'),
     (3, 'Vendedor');
 
-INSERT INTO usuario (nombre, correo, clave_hash, id_rol) VALUES
-    ('Admin de Prueba',   'admin@autoventas.test',    '$2b$10$.0NURXrvxBwa0HgL0jUnZ.jTexEEVoKsTuJQQMAF/S.MZ3bZ3NKca', 1),
-    ('Gerente de Prueba', 'gerente@autoventas.test',  '$2b$10$.0NURXrvxBwa0HgL0jUnZ.jTexEEVoKsTuJQQMAF/S.MZ3bZ3NKca', 2),
-    ('Vendedor de Prueba','vendedor@autoventas.test', '$2b$10$.0NURXrvxBwa0HgL0jUnZ.jTexEEVoKsTuJQQMAF/S.MZ3bZ3NKca', 3),
+-- La contraseña se cifra con bcrypt dentro de PostgreSQL (pgcrypto), así no queda ningún hash en el archivo
+INSERT INTO usuario (nombre, correo, clave_hash, id_rol)
+SELECT u.nombre, u.correo, crypt('Prueba123', gen_salt('bf', 10)), u.id_rol
+FROM (VALUES
+    ('Admin de Prueba',    'admin@autoventas.test',      1),
+    ('Gerente de Prueba',  'gerente@autoventas.test',    2),
+    ('Vendedor de Prueba', 'vendedor@autoventas.test',   3),
     -- Segundo vendedor, para probar la asignación de prospectos (HU-08)
-    ('Vendedora Dos',     'vendedora2@autoventas.test','$2b$10$.0NURXrvxBwa0HgL0jUnZ.jTexEEVoKsTuJQQMAF/S.MZ3bZ3NKca', 3);
+    ('Vendedora Dos',      'vendedora2@autoventas.test', 3)
+) AS u (nombre, correo, id_rol);
 
 INSERT INTO cliente (nombre, dpi_nit, telefono, correo, direccion, clasificacion) VALUES
     ('Ana López',        '1000000000101', '5000-0001', 'ana.lopez@correo.test',     'Zona 10, Ciudad de Guatemala', 'Potencial'),
@@ -26,7 +30,8 @@ INSERT INTO cliente (nombre, dpi_nit, telefono, correo, direccion, clasificacion
     ('Transportes Demo', '1234567-8',     '2200-0008', 'ventas@transportes.test',   'Zona 12, Ciudad de Guatemala', 'Potencial');
 
 -- Los clientes de prueba quedan como registrados por el vendedor de prueba (HU-03)
-UPDATE cliente SET id_usuario_creador = (SELECT id_usuario FROM usuario WHERE correo = 'vendedor@autoventas.test');
+UPDATE cliente SET id_usuario_creador = (SELECT id_usuario FROM usuario WHERE correo = 'vendedor@autoventas.test')
+WHERE id_usuario_creador IS NULL;
 
 INSERT INTO vehiculo (marca, modelo, anio, condicion, color, precio, kilometraje, transmision, combustible, estado) VALUES
     ('Toyota',     'Corolla',  2025, 'Nuevo', 'Blanco', 215000.00,      0, 'Automática', 'Gasolina', 'Disponible'),

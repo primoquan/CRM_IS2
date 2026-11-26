@@ -3,11 +3,14 @@
 -- Agrega 9 vehículos ya vendidos, cada uno con su prospecto (Ganado), su cotización (Aceptada)
 -- y su venta, en septiembre, octubre y noviembre de 2026.
 
--- Segundo vendedor de prueba (se agregó en la HU-08). Si ya existe, no se toca.
--- Contraseña: Prueba123
+-- Segundo vendedor de prueba: en la base compartida se llama vendedor2@ (creado desde la pantalla
+-- Usuarios) y en una base nueva vendedora2@ (02_datos_prueba.sql). Si no existe ninguno, se crea
+-- vendedora2@autoventas.test con la contraseña Prueba123 (cifrada con bcrypt por pgcrypto).
 INSERT INTO usuario (nombre, correo, clave_hash, id_rol)
-VALUES ('Vendedora Dos', 'vendedora2@autoventas.test', '$2b$10$.0NURXrvxBwa0HgL0jUnZ.jTexEEVoKsTuJQQMAF/S.MZ3bZ3NKca', 3)
-ON CONFLICT (correo) DO NOTHING;
+SELECT 'Vendedora Dos', 'vendedora2@autoventas.test', crypt('Prueba123', gen_salt('bf', 10)), 3
+WHERE NOT EXISTS (
+    SELECT 1 FROM usuario WHERE LOWER(correo) IN ('vendedor2@autoventas.test', 'vendedora2@autoventas.test')
+);
 
 DO $$
 DECLARE
@@ -29,11 +32,14 @@ BEGIN
             ('1000000000202', 'vendedor@autoventas.test',   'Toyota', 'RAV4',    2023, 255000.00, 5000.00,   'Financiado', '2026-11-04 12:00'),
             ('1234567-8',     'vendedor2@autoventas.test', 'Toyota', 'Hilux',   2024, 335000.00, 12000.00,  'Financiado', '2026-11-06 10:00'),
             ('1000000000707', 'vendedor@autoventas.test',   'Kia',    'Picanto', 2025, 105000.00, 2000.00,   'Contado',    '2026-11-10 17:20'),
-            ('1000000000404', 'vendedor@autoventas.test',   'Suzuki', 'Swift',   2024, 118000.00, 3000.00,   'Contado',    '2026-11-13 11:00'),
+            ('1000000000404', 'vendedor@autoventas.test',   'Suzuki', 'Swift',   2024, 118000.00, 3000.00,   'Contado',    '2026-11-13 11:00')
         ) AS v (dpi_nit, correo, marca, modelo, anio, precio, descuento, forma_pago, fecha)
     LOOP
         SELECT id_cliente INTO id_cli FROM cliente WHERE dpi_nit = venta_prueba.dpi_nit;
-        SELECT id_usuario INTO id_ven FROM usuario WHERE correo = venta_prueba.correo;
+        SELECT id_usuario INTO id_ven FROM usuario WHERE LOWER(correo) = venta_prueba.correo;
+        IF id_ven IS NULL AND venta_prueba.correo = 'vendedor2@autoventas.test' THEN
+            SELECT id_usuario INTO id_ven FROM usuario WHERE LOWER(correo) = 'vendedora2@autoventas.test';
+        END IF;
         IF id_cli IS NULL THEN
             RAISE EXCEPTION 'No existe el cliente con DPI/NIT %. Corre primero 02_datos_prueba.sql.', venta_prueba.dpi_nit;
         END IF;

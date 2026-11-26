@@ -1,6 +1,9 @@
 // Consultas SQL de la tabla prospecto. Siempre con parámetros ($1) para evitar inyección SQL.
 import { query } from '../config/db.js';
 
+// Conexión por defecto; dentro de una transacción se pasa la del cliente de la transacción
+const CONEXION = { query };
+
 const CAMPOS = `
   p.id_prospecto AS id, p.etapa, p.fuente, p.fecha_registro, p.fecha_proximo_contacto, p.motivo_perdida,
   c.id_cliente, c.nombre AS cliente, c.telefono AS cliente_telefono,
@@ -44,7 +47,7 @@ export async function buscarPorId(idProspecto) {
 }
 
 // La etapa inicial (Nuevo) la pone la base de datos
-export async function crear({ idCliente, idVehiculo, fuente, fechaProximoContacto, idAsignado, idCreador }, bd = { query }) {
+export async function crear({ idCliente, idVehiculo, fuente, fechaProximoContacto, idAsignado, idCreador }, bd = CONEXION) {
   const { rows } = await bd.query(
     `INSERT INTO prospecto (id_cliente, id_vehiculo_interes, fuente, fecha_proximo_contacto, id_usuario_asignado, id_usuario_creador)
      VALUES ($1, $2, $3, $4, $5, $6)
@@ -77,7 +80,7 @@ export async function actualizarSeguimiento(idProspecto, { etapa, fechaProximoCo
 }
 
 // HU-12: al cotizar, el prospecto pasa a Cotizado (dentro de la misma transacción)
-export async function marcarCotizado(idProspecto, bd = { query }) {
+export async function marcarCotizado(idProspecto, bd = CONEXION) {
   await bd.query(
     `UPDATE prospecto SET etapa = 'Cotizado'
       WHERE id_prospecto = $1 AND etapa IN ('Nuevo', 'Contactado')`,

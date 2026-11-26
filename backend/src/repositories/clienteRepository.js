@@ -1,6 +1,9 @@
 // Consultas SQL de la tabla cliente. Siempre con parámetros ($1) para evitar inyección SQL.
 import { query } from '../config/db.js';
 
+// Conexión por defecto; dentro de una transacción se pasa la del cliente de la transacción
+const CONEXION = { query };
+
 const CAMPOS_CLIENTE = `
   c.id_cliente AS id, c.nombre, c.dpi_nit, c.telefono, c.correo, c.direccion,
   c.clasificacion, c.creado_en, u.nombre AS registrado_por,
@@ -47,7 +50,7 @@ export async function buscarPorId(idCliente) {
 // Devuelve el cliente que ya usa ese DPI/NIT o ese correo (para avisar del duplicado)
 // exceptoId: al editar, el propio cliente no cuenta como duplicado
 // bd: permite usar esta consulta dentro de una transacción (HU-07)
-export async function buscarDuplicado({ dpiNit, correo, exceptoId = null }, bd = { query }) {
+export async function buscarDuplicado({ dpiNit, correo, exceptoId = null }, bd = CONEXION) {
   const { rows } = await bd.query(
     `SELECT nombre, dpi_nit, correo
        FROM cliente
@@ -59,7 +62,7 @@ export async function buscarDuplicado({ dpiNit, correo, exceptoId = null }, bd =
   return rows[0] || null;
 }
 
-export async function crear({ nombre, dpiNit, telefono, correo, direccion, idUsuarioCreador }, bd = { query }) {
+export async function crear({ nombre, dpiNit, telefono, correo, direccion, idUsuarioCreador }, bd = CONEXION) {
   const { rows } = await bd.query(
     `INSERT INTO cliente (nombre, dpi_nit, telefono, correo, direccion, id_usuario_creador)
      VALUES ($1, $2, $3, $4, $5, $6)

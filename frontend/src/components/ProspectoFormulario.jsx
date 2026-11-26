@@ -4,9 +4,9 @@ import { useEffect, useState } from 'react';
 import { CircleAlert } from 'lucide-react';
 import { clientesApi } from '../api/clientes.js';
 import { formatearQuetzales, hoyISO } from '../utils/formato.js';
+import { CORREO_VALIDO } from '../utils/validaciones.js';
 
 const FUENTES = ['Visita', 'Llamada', 'Redes sociales', 'Referido'];
-const CORREO_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const telefonoValido = (t) => /^[2-7]\d{7}$/.test(t.replace(/^\s*\+?502/, '').replace(/[\s-]/g, ''));
 
 // Busca clientes mientras se escribe (300 ms después de la última tecla)

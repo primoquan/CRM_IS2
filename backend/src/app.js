@@ -5,6 +5,9 @@ import rutas from './routes/index.js';
 
 const app = express();
 
+// No anunciar que el servidor usa Express (cabecera X-Powered-By)
+app.disable('x-powered-by');
+
 app.use(cors({ origin: process.env.FRONTEND_URL || 'http://localhost:5173' }));
 app.use(express.json());
 
