@@ -66,3 +66,18 @@ Sigue el patrón de capas del Entregable 7:
 | `src/repositories` | Consultas SQL con parámetros |
 | `src/middlewares` | Validación del token JWT y del rol |
 | `src/config` | Conexión a la base de datos |
+| `api/index.js` | Entrada de la API cuando corre en Vercel |
+
+## Despliegue en Vercel
+
+Son 2 proyectos de Vercel conectados a este repositorio. La base de datos sigue en Supabase.
+
+| Proyecto | Root Directory | Framework Preset | Variables de entorno |
+| --- | --- | --- | --- |
+| API | `backend` | Other | `DATABASE_URL` (Transaction pooler de Supabase, puerto 6543), `JWT_SECRET`, `JWT_EXPIRES`, `FRONTEND_URL` |
+| Frontend | `frontend` | Vite | `VITE_API_URL` (dirección de la API + `/api`) |
+
+- `backend/vercel.json` manda todas las peticiones a `backend/api/index.js`.
+- `frontend/vercel.json` hace que recargar una página como `/clientes` no dé error 404.
+- Las variables se escriben en Vercel (Settings > Environment Variables), nunca en el código.
+- Cada push a `main` vuelve a publicar los dos proyectos.
