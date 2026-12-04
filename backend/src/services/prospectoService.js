@@ -72,7 +72,7 @@ export async function registrar(datos, usuario) {
       idCliente = await clienteRepository.crear({ ...limpios, idUsuarioCreador: usuario.id }, bd);
     } else {
       idCliente = String(datos.idCliente ?? '');
-      if (!UUID_VALIDO.test(idCliente) || !(await clienteRepository.buscarPorId(idCliente))) {
+      if (!UUID_VALIDO.test(idCliente) || !(await clienteRepository.buscarPorId(idCliente, bd))) {
         throw new ErrorDeNegocio(400, 'Elige el cliente o registra uno nuevo.');
       }
     }

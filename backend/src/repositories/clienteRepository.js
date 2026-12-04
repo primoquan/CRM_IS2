@@ -37,8 +37,10 @@ export async function listar({ buscar = '', clasificacion = null } = {}) {
   return rows;
 }
 
-export async function buscarPorId(idCliente) {
-  const { rows } = await query(
+// Dentro de una transacción se pasa su conexión (bd): en Vercel el pool tiene una sola
+// conexión y, si se pidiera otra, la consulta se quedaría esperando para siempre.
+export async function buscarPorId(idCliente, bd = CONEXION) {
+  const { rows } = await bd.query(
     `SELECT ${CAMPOS_CLIENTE}
      ${UNIONES_CLIENTE}
       WHERE c.id_cliente = $1`,
